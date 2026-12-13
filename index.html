@@ -535,7 +535,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=289"></script>
+<script src="apps.js?v=290"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1255,15 +1255,19 @@ html { scroll-behavior: smooth; }
         // 进入页 splash 里滚轮 → 不让主站 card zoom 插手
         if (hit.closest(".preloader")) return;
 
-        e.preventDefault();
-        e.stopPropagation();
-
         inside = true;
         card.setAttribute("data-active", "");
         var step = e.deltaY > 0 ? -0.04 : 0.04;
         wzT = Math.min(1.22, Math.max(1.0, wzT + step));
         card.style.zIndex = wzT > 1.03 ? "10" : "";
         wake();
+
+        // 关键：卡片处于"已放大"状态才拦截滚轮（阻止页面滚动 + 阻止冒泡）
+        // 卡片静止时（wzT≈1.0）滚轮正常穿透 → 用户既可以放大又可以滚动页面
+        if (wzT > 1.01) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
       }
 
       card.addEventListener("pointermove", onMove, { passive: true });
