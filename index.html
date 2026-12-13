@@ -648,7 +648,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=280"></script>
+<script src="apps.js?v=281"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -2186,6 +2186,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   root.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize);
   if (window.ResizeObserver) new ResizeObserver(onResize).observe(root);
+
+  // —— 滚轮限定：只有鼠标实际悬停在 .se__stage 区域内时才触发 ScrollExpand 缩放 ——
+  // 否则（比如用户把鼠标移到边栏/顶栏/空白处滚轮），阻止 .se 滚动 → scale 停在当前值
+  root.addEventListener("wheel", function (e) {
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    if (!el || !el.closest(".se__stage")) {
+      e.preventDefault();
+    }
+  }, { passive: false });
 })();</script>
 </body>
 </html>
