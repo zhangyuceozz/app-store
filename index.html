@@ -648,7 +648,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=281"></script>
+<script src="apps.js?v=282"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1350,11 +1350,12 @@ html { scroll-behavior: smooth; }
       if (card.classList.contains("dl-btn")) { card._tcBound = false; return; }
       if (card.classList.contains("panel")) AMP = 4;
       var tx = 0, ty = 0, cx = 0, cy = 0, scale = 1, tscale = 1, raf = 0, inside = false;
+      var wz = 1, wzT = 1, wzK = 0.22;  // wheel zoom: 1.0~2.0，插值 k=0.22 → ~240ms 到目标
 
       function paint() {
         card.style.transform =
           "translate3d(0,0,0) rotateX(" + (-cy * AMP).toFixed(2) + "deg) rotateY(" + (cx * AMP).toFixed(2) +
-          "deg) scale(" + scale.toFixed(4) + ")";
+          "deg) scale(" + (scale * wz).toFixed(4) + ")";
       }
 
       function tick() {
@@ -1362,11 +1363,13 @@ html { scroll-behavior: smooth; }
         cx += (tx - cx) * k;
         cy += (ty - cy) * k;
         scale += (tscale - scale) * k;
+        wz += (wzT - wz) * wzK;
         paint();
         var moving =
           Math.abs(tx - cx) > 0.0015 ||
           Math.abs(ty - cy) > 0.0015 ||
-          Math.abs(tscale - scale) > 0.0008;
+          Math.abs(tscale - scale) > 0.0008 ||
+          Math.abs(wzT - wz) > 0.0008;
         if (moving) {
           raf = requestAnimationFrame(tick);
         } else {
@@ -1403,12 +1406,29 @@ html { scroll-behavior: smooth; }
         tx = 0;
         ty = 0;
         tscale = 1;
+        wzT = 1;
+        card.style.zIndex = "";  // 离开后取消放大态的层级
+        wake();
+      }
+
+      function onWheel(e) {
+        // 滚轮：只作用于当前悬停的这张卡片（.card）；下载条和 modal panel 排除
+        if (card.classList.contains("panel") || card.classList.contains("dl-btn")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        inside = true;  // wheel 期间保持 inside=true，避免 tick 回落到 transform=""
+        card.setAttribute("data-active", "");
+        var step = e.deltaY > 0 ? -0.08 : 0.08;  // 向前滚放大，向后滚缩小
+        wzT = Math.min(2.0, Math.max(1.0, wzT + step));
+        // 放大时提升 z-index，盖住邻居；缩小时自动回落
+        card.style.zIndex = wzT > 1.02 ? "5" : "";
         wake();
       }
 
       card.addEventListener("pointermove", onMove, { passive: true });
       card.addEventListener("pointerleave", onLeave);
       card.addEventListener("pointercancel", onLeave);
+      card.addEventListener("wheel", onWheel, { passive: false });
       card.addEventListener("pointerdown", function () {
         tscale = 0.985;
         wake();
