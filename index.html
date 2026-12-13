@@ -393,6 +393,103 @@ html { scroll-behavior: smooth; }
 }
 .glare-hover__band--rim { background: var(--gh-rim); }
 
+/* ===== Loader — Uiverse.io by Li-Deheng (bright-firefox-37), scoped as .ui-loader ===== */
+/* From Uiverse.io by Li-Deheng - https://uiverse.io/Li-Deheng/bright-firefox-37
+   MIT License, Copyright (c) Li-Deheng (李德恒) */
+.ui-loader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  --color: hsl(0, 0%, 87%);
+  --animation: 2s ease-in-out infinite;
+}
+.ui-loader--dark { --color: hsl(0, 0%, 22%); }
+.ui-loader__circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 20px; height: 20px;
+  border: solid 2px var(--color);
+  border-radius: 50%;
+  margin: 0 10px;
+  background-color: transparent;
+  animation: ui-loader-circle-keys var(--animation);
+}
+.ui-loader__dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background-color: var(--color);
+  animation: ui-loader-dot-keys var(--animation);
+}
+.ui-loader__outline {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  animation: ui-loader-outline-keys var(--animation);
+}
+.ui-loader__circle:nth-child(2) { animation-delay: 0.3s; }
+.ui-loader__circle:nth-child(3) { animation-delay: 0.6s; }
+.ui-loader__circle:nth-child(4) { animation-delay: 0.9s; }
+.ui-loader__circle:nth-child(1) .ui-loader__dot { animation-delay: 0s; }
+.ui-loader__circle:nth-child(2) .ui-loader__dot { animation-delay: 0.3s; }
+.ui-loader__circle:nth-child(3) .ui-loader__dot { animation-delay: 0.6s; }
+.ui-loader__circle:nth-child(4) .ui-loader__dot { animation-delay: 0.9s; }
+.ui-loader__circle:nth-child(1) .ui-loader__outline { animation-delay: 0.9s; }
+.ui-loader__circle:nth-child(2) .ui-loader__outline { animation-delay: 1.2s; }
+.ui-loader__circle:nth-child(3) .ui-loader__outline { animation-delay: 1.5s; }
+.ui-loader__circle:nth-child(4) .ui-loader__outline { animation-delay: 1.8s; }
+@keyframes ui-loader-circle-keys {
+  0% { transform: scale(1);   opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.5; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+@keyframes ui-loader-dot-keys {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+@keyframes ui-loader-outline-keys {
+  0% {
+    transform: scale(0);
+    outline: solid 20px var(--color);
+    outline-offset: 0;
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    outline: solid 0 transparent;
+    outline-offset: 20px;
+    opacity: 0;
+  }
+}
+/* 两种挂载：1) 切换分类时盖在 listEl 上；2) 无限滚动 sentinel 底部 */
+#list { position: relative; }
+.grid-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease;
+}
+.grid-loader.active { opacity: 1; pointer-events: auto; }
+.list-wrap { position: relative; }
+.sentinel-loader {
+  padding: 18px 0 28px;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+.sentinel-loader.active { opacity: 1; }
+
 /* ===== v271 悬停：改为逐帧插值跟手，去掉 transform 的 CSS 过渡（避免双重缓动造成“卡顿/僵”） ===== */
 .card,
 .card[data-active],
@@ -552,7 +649,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=278"></script>
+<script src="apps.js?v=279"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -970,6 +1067,31 @@ html { scroll-behavior: smooth; }
     });
   }
 
+  function makeLoaderHTML() {
+    // From Uiverse.io by Li-Deheng - https://uiverse.io/Li-Deheng/bright-firefox-37
+    // MIT License, Copyright (c) Li-Deheng (李德恒)
+    return '<div class="ui-loader">' +
+      '<div class="ui-loader__circle"><div class="ui-loader__dot"></div><div class="ui-loader__outline"></div></div>' +
+      '<div class="ui-loader__circle"><div class="ui-loader__dot"></div><div class="ui-loader__outline"></div></div>' +
+      '<div class="ui-loader__circle"><div class="ui-loader__dot"></div><div class="ui-loader__outline"></div></div>' +
+      '<div class="ui-loader__circle"><div class="ui-loader__dot"></div><div class="ui-loader__outline"></div></div>' +
+    '</div>';
+  }
+  function ensureGridLoader() {
+    if (!listEl._gridLoader) {
+      var el = document.createElement("div");
+      el.className = "grid-loader";
+      el.innerHTML = makeLoaderHTML();
+      // 深浅色主题适配
+      var root = document.documentElement;
+      var isDark = getComputedStyle(root).getPropertyValue("--bg").trim().startsWith("#0");
+      if (isDark) el.querySelector(".ui-loader").classList.add("ui-loader--dark");
+      listEl.appendChild(el);
+      listEl._gridLoader = el;
+    }
+    return listEl._gridLoader;
+  }
+
   function renderList(skipFade) {
     var list = APPS.filter(matches);
     list = list.slice().sort(function (a, b) {
@@ -991,21 +1113,33 @@ html { scroll-behavior: smooth; }
     listEl.style.willChange = "transform, opacity";
     listEl.style.transform = "translateY(-12px)";
     listEl.style.opacity = "0";
+
+    var loader = ensureGridLoader();
+
     setTimeout(function () {
-      listEl.style.transition = "none";
-      loadMore(true);
+      // 旧内容已经向上滑出 → 显示 loader 至少 180ms 让用户感知到 "正在加载"
+      loader.classList.add("active");
 
-      listEl.style.transform = "translateY(14px)";
-      listEl.style.opacity = "0";
-
-      void listEl.offsetHeight;
-      listEl.style.transition = _t;
-      listEl.style.transform = "translateY(0)";
-      listEl.style.opacity = "1";
       setTimeout(function () {
-        listEl.style.transition = "";
-        listEl.style.willChange = "";
-      }, 240);
+        listEl.style.transition = "none";
+        loadMore(true);
+
+        listEl.style.transform = "translateY(14px)";
+        listEl.style.opacity = "0";
+
+        void listEl.offsetHeight;
+        listEl.style.transition = _t;
+        listEl.style.transform = "translateY(0)";
+        listEl.style.opacity = "1";
+
+        // 新卡片滑入的同时，loader 淡出
+        loader.classList.remove("active");
+
+        setTimeout(function () {
+          listEl.style.transition = "";
+          listEl.style.willChange = "";
+        }, 240);
+      }, 180);
     }, 220);
   }
 
@@ -1018,7 +1152,7 @@ html { scroll-behavior: smooth; }
         html = '<div class="group-title"><span class="gt-count">' + fullList.length + "</span></div>";
       }
       html += '<div class="grid" id="card-grid"></div>';
-      html += '<div class="sentinel" id="scroll-sentinel"><div class="load-dots"><span></span><span></span><span></span></div></div>';
+      html += '<div class="sentinel" id="scroll-sentinel"><div class="sentinel-loader active">' + makeLoaderHTML() + '</div></div>';
       html += '<div class="end-hint" id="end-hint" style="display:none;text-align:center;padding:24px;color:var(--muted);font-size:12px;"></div>';
       listEl.innerHTML = html;
     }
