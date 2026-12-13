@@ -100,7 +100,7 @@ window.APPS = [
     date: "2026-11-01",
     tagline: "打开浏览器就能画的免费开源白板",
     description: "Excalidraw 是一个纯 Web 的手绘风白板——打开 excalidraw.com 就能画，不用注册，浏览器 localStorage 自动存。用 Rough.js 让所有线条看起来像手画的，支持矩形、圆形、菱形、箭头、钢笔、文字、便签、Mermaid 图表嵌入、代码高亮。多人实时协作用 Socket.IO + Web Cryptography API 端到端加密（只有参与者能看到内容）。导出 PNG / SVG / .excalidraw 源文件。MIT 协议，135k+⭐，TypeScript + React + Vite 写的，PWA 支持离线使用。",
-    icon: "apps/excalidraw/icon.svg",
+    icon: "apps/excalidraw/icon.webp",
     preview: "apps/excalidraw/preview.webp",
     downloads: [
       { platform: "浏览器直接用（跨平台）", file: "", size: "—" },
@@ -178,7 +178,7 @@ window.APPS = [
     date: "2026-11-01",
     tagline: "为 AI Agent 设计的轻量无头浏览器",
     description: "Moli 是 Lexmount 用 Rust 写的独立无头浏览器内核——不是 Chromium 包装器，是纯 Rust 实现：html5ever 解析 HTML、rusty_v8 跑 JS、Servo/Stylo 处理 CSS、Taffy+Parley 做布局。专为 AI 代理设计：按需布局（需要时才做重排）、低资源占用、支持 CDP / WebDriver Classic / WebDriver BiDi 三套协议。v1.1.20 已经很稳，AI 代理可以用它来抓取网页内容、自动填表、搜索信息、操作 DOM。Apache-2.0 / MIT 双协议，Win/Mac/Linux 三平台。",
-    icon: "apps/moli/icon.svg",
+    icon: "apps/moli/icon.webp",
     preview: "apps/moli/preview.webp",
     downloads: [
       { platform: "Windows (x64)",    file: "/dl/apps/moli/download/moli-x86_64-pc-windows-msvc.zip", size: "—" },
@@ -233,7 +233,7 @@ window.APPS = [
     date: "2026-11-01",
     tagline: "长寿防病、省钱理财、法律红线、恋爱婚育、出国",
     description: "HowToLiveBetter 是 eternity4719 开源的中文人生指南项目——68k+⭐，用 Python + AI 生成，内容覆盖：长寿与防病、急救知识、省钱理财与法律红线、失业与工伤、医保社保、恋爱与婚育、怀孕与育儿、创业与合规、出国指南……不是鸡汤，是干货清单，按主题分章节，有具体数字和操作步骤。输出格式多：EPUB（手机/平板读）、PDF、离线 HTML（浏览器双击打开就行）、Anki 卡片（知识条目做成记忆卡片）。MIT 协议，完全免费。",
-    icon: "apps/howtolivebetter/icon.svg",
+    icon: "apps/howtolivebetter/icon.webp",
     preview: "apps/howtolivebetter/preview.webp",
     downloads: [
       { platform: "EPUB（推荐，手机/平板）", file: "/dl/apps/howtolivebetter/download/HowToLiveBetter.epub", size: "—" },
@@ -467,7 +467,7 @@ window.APPS = [
     date: "2026-10-31",
     tagline: "一键解析 8 大网盘直链，油猴脚本",
     description: "LinkSwift 是一个油猴（Tampermonkey）脚本，在网盘网页上一键提取直链下载地址。支持百度网盘、阿里云盘、中国移动云盘、天翼云盘、迅雷云盘、夸克网盘、UC网盘、123云盘共 8 大平台。解析完成后可一键推送给 Aria2、Motrix、IDM 等下载器，自动精简网盘界面、支持自定义主题色。GitHub 35k+⭐，AGPL-3.0 开源。",
-    icon: "apps/linkswift/icon.svg",
+    icon: "apps/linkswift/icon.webp",
     preview: "apps/linkswift/preview.webp",
     downloads: [
       { platform: "油猴脚本（全浏览器通用）", file: "/dl/apps/linkswift/download/LinkSwift.user.js", size: "783 KB" },
@@ -654,7 +654,7 @@ window.APPS = [
     date: "2026-11-09",
     tagline: "分块加速下载管理器，内置 yt-dlp 和 BT",
     description: "Prism 是 FortoGraphy（PrismDL）开源的下载管理器，Rust + Tauri 写的，主打替代 IDM。32 连接分块加速下载，断点续传（进度落盘后校验 ETag/Last-Modified 不拼接损坏文件），内置 yt-dlp 下 YouTube/8K 视频/MP3，内置 BitTorrent + Magnet，浏览器扩展（Chrome/Firefox）一键拦截下载链接，队列定时速度限制，剪贴板监控，sha256 校验。MIT 协议，v1.2.4 刚更新。",
-    icon: "apps/prism/icon.svg",
+    icon: "apps/prism/icon.webp",
     preview: "apps/prism/preview.webp",
     downloads: [
       { platform: "Windows (x64)",         file: "/dl/apps/prism/download/Prism_1.2.4_x64-setup.exe",   size: "12 MB" },
@@ -925,8 +925,8 @@ window.APPS = [
     icon: "apps/apkstart/icon.webp",
     preview: "apps/apkstart/preview.webp",
     downloads: [
-      { platform: "ApkStart-0.6.6-Setup.exe", file: "/dl/apps/apkstart/download/ApkStart-0.6.6-Setup.exe", size: "—" },
-      { platform: "Windows", file: "/dl/apps/apkstart/download/ApkStart-v0.6.6-win64-portable.zip", size: "—" },
+      { platform: "Windows (x64) 安装包", file: "/dl/apps/apkstart/download/ApkStart-0.6.6-Setup.exe", size: "—" },
+      { platform: "Windows (x64) 便携版", file: "/dl/apps/apkstart/download/ApkStart-v0.6.6-win64-portable.zip", size: "—" },
     ],
     install: [
       "下载 ApkStart-0.6.6-Setup.exe 双击安装，或 ApkStart-v0.6.6-win64-portable.zip 解压即运行。",
@@ -950,8 +950,8 @@ window.APPS = [
     icon: "apps/pavise/icon.webp",
     preview: "apps/pavise/preview.webp",
     downloads: [
-      { platform: "Pavise.exe", file: "/dl/apps/pavise/download/Pavise.exe", size: "—" },
-      { platform: "Pavise-3.3.2.0.zip", file: "/dl/apps/pavise/download/Pavise-3.3.2.0.zip", size: "—" },
+      { platform: "Windows (x64)", file: "/dl/apps/pavise/download/Pavise.exe", size: "—" },
+      { platform: "Windows (x64) 便携版", file: "/dl/apps/pavise/download/Pavise-3.3.2.0.zip", size: "—" },
     ],
     install: [
       "下载 Pavise.exe 直接运行（绿色免装，首次会请求管理员权限）。",
@@ -996,12 +996,12 @@ window.APPS = [
     date: "2026-12-07",
     tagline: "开源 Grok Bot 替代，一组 AI Bot 帮你写代码做研究",
     description: "DeepSeek Bot（前 Tobs）是 DeepSeek Harness 的开源插件——创建多个 AI Bot，每个有自己的身份、人设和记忆，在群聊里 @ 谁谁回答，给任务谁去做。Slack/Discord/Lark/QQ/WeChat 全平台接入，Bot 记住你的偏好和项目上下文，会定时执行任务，会自己打开浏览器操作。MIT 协议，9.7k Stars。",
-    icon: "apps/deepseekbot/icon.webp",
+    icon: "apps/deepseekbot/icon.svg",
     preview: "apps/deepseekbot/preview.webp",
     downloads: [
-      { platform: "Windows", file: "/dl/apps/deepseekbot/download/DS-Bot-win-x64.exe", size: "—" },
-      { platform: "DS-Bot-mac-arm64.zip", file: "/dl/apps/deepseekbot/download/DS-Bot-mac-arm64.zip", size: "—" },
-      { platform: "DS-Bot-mac-x64.zip", file: "/dl/apps/deepseekbot/download/DS-Bot-mac-x64.zip", size: "—" },
+      { platform: "Windows (x64)", file: "/dl/apps/deepseekbot/download/DS-Bot-win-x64.exe", size: "—" },
+      { platform: "macOS (Apple Silicon)", file: "/dl/apps/deepseekbot/download/DS-Bot-mac-arm64.zip", size: "—" },
+      { platform: "macOS (Intel)", file: "/dl/apps/deepseekbot/download/DS-Bot-mac-x64.zip", size: "—" },
       { platform: "Linux", file: "/dl/apps/deepseekbot/download/DS-Bot-linux-x86_64.AppImage", size: "—" },
     ],
     install: [
@@ -1027,10 +1027,10 @@ window.APPS = [
     icon: "apps/piik/icon.webp",
     preview: "apps/piik/preview.webp",
     downloads: [
-      { platform: "Windows", file: "/dl/apps/piik/download/piik-app-windows-amd64.zip", size: "—" },
-      { platform: "Windows", file: "/dl/apps/piik/download/piik-app-darwin-arm64.zip", size: "—" },
-      { platform: "Windows", file: "/dl/apps/piik/download/piik-app-darwin-amd64.zip", size: "—" },
-      { platform: "Linux", file: "/dl/apps/piik/download/piik-app-linux-amd64.zip", size: "—" },
+      { platform: "Windows (x64)", file: "/dl/apps/piik/download/piik-app-windows-amd64.zip", size: "—" },
+      { platform: "macOS (Apple Silicon)", file: "/dl/apps/piik/download/piik-app-darwin-arm64.zip", size: "—" },
+      { platform: "macOS (Intel)", file: "/dl/apps/piik/download/piik-app-darwin-amd64.zip", size: "—" },
+      { platform: "Linux (x64)", file: "/dl/apps/piik/download/piik-app-linux-amd64.zip", size: "—" },
     ],
     install: [
       "下载对应平台的 piik-app-xxx.zip，解压运行。",
