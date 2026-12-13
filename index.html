@@ -561,7 +561,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=283"></script>
+<script src="apps.js?v=284"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1267,16 +1267,21 @@ html { scroll-behavior: smooth; }
       }
 
       function onWheel(e) {
-        // 滚轮：只作用于当前悬停的这张卡片（.card）；下载条和 modal panel 排除
-        if (card.classList.contains("panel") || card.classList.contains("dl-btn")) return;
+        // 只处理当前这张主站 .card 的滚轮缩放
+        // 严格：elementFromPoint → 必须能走到这张 card 本身才响应，避免冒泡误触
+        var hit = document.elementFromPoint(e.clientX, e.clientY);
+        if (!hit || hit === card || !card.contains(hit)) {
+          // 鼠标不在这张 card 内 → 不处理，不放行也不阻止（让父容器正常滚动）
+          return;
+        }
         e.preventDefault();
-        e.stopPropagation();
-        inside = true;  // wheel 期间保持 inside=true，避免 tick 回落到 transform=""
+        // 不 stopPropagation —— 其他 .card 各自的 wheel handler 只会在自己被 hit 时触发
+        inside = true;
         card.setAttribute("data-active", "");
-        var step = e.deltaY > 0 ? -0.08 : 0.08;  // 向前滚放大，向后滚缩小
-        wzT = Math.min(2.0, Math.max(1.0, wzT + step));
-        // 放大时提升 z-index，盖住邻居；缩小时自动回落
-        card.style.zIndex = wzT > 1.02 ? "5" : "";
+        // 微调步进，参考微软商店：1.00 → 1.08 → 1.15 → 1.20（视觉刚好，不大不小）
+        var step = e.deltaY > 0 ? -0.04 : 0.04;  // 更细腻的步进
+        wzT = Math.min(1.22, Math.max(1.0, wzT + step));
+        card.style.zIndex = wzT > 1.03 ? "10" : "";
         wake();
       }
 
@@ -1409,8 +1414,8 @@ html { scroll-behavior: smooth; }
       animationStagger: 0.06,
       bounciness: 0.6,
       enableHover: true,
-      pushDistance: 140,
-      hoverScale: 1.09,
+      pushDistance: 0,        // v283: hover 不再推开邻居 —— 只动当前那一张
+      hoverScale: 1.08,
       borderWidth: 0,
       borderColor: "transparent",
       radius: 22,
