@@ -283,7 +283,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=264"></script>
+<script src="apps.js?v=265"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -347,7 +347,19 @@ html { scroll-behavior: smooth; }
     return '<span style="transition-delay:' + (i * 50) + 'ms">' + esc(ch) + '</span>';
   }).join("");
 
-  var categories = CATEGORIES.slice();
+  // 只上架真正有安装包的软件：downloads 里 file 为空的（只有 pip / docker / 官网说明）一律不展示
+  function hasFile(a) {
+    return (a.downloads || []).some(function (d) {
+      return d && String(d.file || "").trim() !== "";
+    });
+  }
+  for (var _ai = APPS.length - 1; _ai >= 0; _ai--) {
+    if (!hasFile(APPS[_ai])) APPS.splice(_ai, 1);
+  }
+
+  var categories = CATEGORIES.filter(function (c) {
+    return APPS.some(function (a) { return a.category === c; });
+  });
 
   APPS.forEach(function (a) {
     if (categories.indexOf(a.category) === -1) categories.push(a.category);
@@ -398,16 +410,19 @@ html { scroll-behavior: smooth; }
   }
 
   function filteredDownloads(app) {
-    if (!app.downloads || !app.downloads.length) return [];
+    var all = (app.downloads || []).filter(function (d) {
+      return d && String(d.file || "").trim() !== "";
+    });
+    if (!all.length) return [];
     var want = platform === "mac" ? "mac" : "win";
-    var hasDesktop = app.downloads.some(function (d) {
+    var hasDesktop = all.some(function (d) {
       var k = dlKind(d);
       return k === "mac" || k === "win";
     });
     // 纯跨平台资源（网页 / Docker / 脚本 / 移动端）两个系统都可见；
     // 只要有明确 mac 或 Windows 包，就严格按当前系统过滤，避免 mac 软件漏进 Windows 列表
-    if (!hasDesktop) return app.downloads.slice();
-    return app.downloads.filter(function (d) { return dlKind(d) === want; });
+    if (!hasDesktop) return all;
+    return all.filter(function (d) { return dlKind(d) === want; });
   }
 
   var catCounts = {};
