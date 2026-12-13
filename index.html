@@ -295,6 +295,24 @@ html { scroll-behavior: smooth; }
   .se__stage .splash-hold { bottom: 5%; }
 }
 @media (prefers-reduced-motion: reduce) { .se__hint-arrow { animation: none; } }
+
+/* ===== v268 下载卡：跟手倾斜 + 跟手光斑 + 点按涟漪 ===== */
+.dl-btn {
+  --mx: 50%;
+  --my: 50%;
+  transition: transform .16s ease, width .4s ease, border-color .4s ease, background-color .4s ease, opacity .4s ease, box-shadow .3s ease;
+}
+.dl-btn::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(240px circle at var(--mx) var(--my), rgba(59,130,246,.22), transparent 62%);
+  opacity: 0; transition: opacity .26s ease;
+}
+.dl-btn[data-active]::after { opacity: 1; }
+.dl-btn[data-active] {
+  transition: transform .07s linear, width .4s ease, border-color .4s ease, background-color .4s ease, opacity .4s ease, box-shadow .3s ease;
+  box-shadow: 0 10px 26px -12px rgba(59,130,246,.55);
+}
+@media (prefers-reduced-motion: reduce) { .dl-btn::after { display: none; } }
 </style>
 
 </head>
@@ -447,7 +465,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=267"></script>
+<script src="apps.js?v=268"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1710,7 +1728,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function () {
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) return;
-  var sel = ".card, .c-dl, button, .bm-item, .chip, .hold-button";
+  var sel = ".card, .c-dl, button, .bm-item, .chip, .hold-button, .dl-btn";
   document.addEventListener("pointerdown", function (e) {
     var el = e.target.closest ? e.target.closest(sel) : null;
     if (!el) return;
