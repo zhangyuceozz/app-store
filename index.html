@@ -231,8 +231,6 @@ html { scroll-behavior: smooth; }
 .modal.open .backdrop { animation: fadeIn .22s ease; }
 @keyframes panelIn { from { opacity: 0; transform: translateY(12px) scale(.99); } }
 @keyframes fadeIn { from { opacity: 0; } }
-.ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .18; transform: scale(0); animation: rippleOut .6s cubic-bezier(.2,.8,.2,1) forwards; }
-@keyframes rippleOut { to { transform: scale(2.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -575,7 +573,7 @@ main.wrap { position: relative; }
   </div>
 </div>
 
-<script src="apps.js?v=285"></script>
+<script src="apps.js?v=286"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1941,28 +1939,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 })();</script>
 
-<script>
-(function () {
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) return;
-  var sel = ".card, .c-dl, button, .bm-item, .chip, .hold-button, .dl-btn";
-  document.addEventListener("pointerdown", function (e) {
-    var el = e.target.closest ? e.target.closest(sel) : null;
-    if (!el) return;
-    var r = el.getBoundingClientRect();
-    var d = Math.max(r.width, r.height);
-    var s = document.createElement("span");
-    s.className = "ripple";
-    s.style.width = s.style.height = d + "px";
-    s.style.left = (e.clientX - r.left - d / 2) + "px";
-    s.style.top = (e.clientY - r.top - d / 2) + "px";
-    if (getComputedStyle(el).position === "static") el.style.position = "relative";
-    if (getComputedStyle(el).overflow === "visible") el.style.overflow = "hidden";
-    el.appendChild(s);
-    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 620);
-  }, { passive: true });
-})();
-</script>
 <script>(function () {
   // 依赖：glare-hover.js (defer) 必须先于本脚本执行 → DOMContentLoaded 保证
   document.addEventListener("DOMContentLoaded", function () {
