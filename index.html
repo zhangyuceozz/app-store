@@ -542,7 +542,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=276"></script>
+<script src="apps.js?v=277"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1789,6 +1789,7 @@ html { scroll-behavior: smooth; }
  logo.style.position='relative';
  logo.style.zIndex='2';
  const wrap=document.createElement('div');
+ wrap.className='brand-logo-wrap';
  wrap.style.cssText='position:relative;width:36px;height:36px;border-radius:9px;overflow:hidden;border:1px solid var(--line);flex-shrink:0;';
  logo.parentNode.insertBefore(wrap,logo);wrap.appendChild(logo);
  const canvas=document.createElement('canvas');
@@ -1900,7 +1901,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script src="glare-hover.js?v=1"></script>
 <script src="profile-card.js?v=1"></script>
 <script>(function () {
-  var SEL = ".c-icon, .modal .head img, .modal .head .avatar";
+  var SEL = ".c-icon, .modal .head img, .modal .head .avatar, .brand-logo-wrap";
   var queued = false;
   function run() {
     queued = false;
