@@ -535,7 +535,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=291"></script>
+<script src="apps.js?v=292"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1399,8 +1399,8 @@ html { scroll-behavior: smooth; }
       animationStagger: 0.06,
       bounciness: 0.6,
       enableHover: true,
-      pushDistance: 0,        // v283: hover 不再推开邻居 —— 只动当前那一张
-      hoverScale: 1.08,
+      pushDistance: 140,
+      hoverScale: 1.09,
       borderWidth: 0,
       borderColor: "transparent",
       radius: 22,
@@ -1438,8 +1438,6 @@ html { scroll-behavior: smooth; }
       root.style.setProperty("--bounce-cards-radius", Math.round(size * 0.1) + "px");
       root.style.setProperty("--bounce-cards-shadow", cfg.shadow ? "0 1px 2px rgba(0,0,0,.12), 0 10px 28px -6px rgba(0,0,0,.32)" : "none");
       root.style.setProperty("--bounce-cards-shadow-active", cfg.shadow ? "0 2px 4px rgba(0,0,0,.14), 0 22px 44px -10px rgba(0,0,0,.42)" : "none");
-      // pushDistance 硬锁 0 —— hover/wheel 都不推邻居，只动当前这张
-      cfg.pushDistance = 0;
     }
     layoutCards();
 
