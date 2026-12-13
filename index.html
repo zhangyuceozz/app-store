@@ -535,7 +535,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=290"></script>
+<script src="apps.js?v=291"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -969,8 +969,8 @@ html { scroll-behavior: smooth; }
       return;
     }
 
-    // 直接替换：清空旧卡片 → 纯文字"卡了"占位 → 下一帧塞新卡片
-    listEl.innerHTML = '<div class="plain-loader" style="grid-column:1/-1;">卡了</div>';
+    // 直接替换：清空旧卡片 → 三个点占位 → 下一帧塞新卡片
+    listEl.innerHTML = '<div class="plain-loader" style="grid-column:1/-1;">…</div>';
     requestAnimationFrame(function () { loadMore(true); });
   }
 
@@ -983,7 +983,7 @@ html { scroll-behavior: smooth; }
         html = '<div class="group-title"><span class="gt-count">' + fullList.length + "</span></div>";
       }
       html += '<div class="grid" id="card-grid"></div>';
-      html += '<div class="sentinel" id="scroll-sentinel"><div class="plain-loader">加载中…</div></div>';
+      html += '<div class="sentinel" id="scroll-sentinel"><div class="plain-loader">…</div></div>';
       html += '<div class="end-hint" id="end-hint" style="display:none;text-align:center;padding:24px;color:var(--muted);font-size:12px;"></div>';
       listEl.innerHTML = html;
     }
