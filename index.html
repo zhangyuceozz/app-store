@@ -398,22 +398,8 @@ html { scroll-behavior: smooth; }
   font-size: 14px;
   color: var(--muted);
   letter-spacing: 0.02em;
-  /* 无动画无过渡，安静停留 */
+  /* 无动画无过渡，安静停留；用户后续会加文字特效 */
 }
-/* 分类/搜索切换时的覆盖层：纯文字 */
-main.wrap { position: relative; }
-.grid-loader {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg);
-  opacity: 0;
-  pointer-events: none;
-}
-.grid-loader.active { opacity: 1; pointer-events: auto; }
 
 /* ===== v271 悬停：改为逐帧插值跟手，去掉 transform 的 CSS 过渡（避免双重缓动造成“卡顿/僵”） ===== */
 .card,
@@ -574,7 +560,7 @@ main.wrap { position: relative; }
   </div>
 </div>
 
-<script src="apps.js?v=287"></script>
+<script src="apps.js?v=288"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1003,36 +989,14 @@ main.wrap { position: relative; }
     fullList = list;
     pageIndex = 0;
 
-    // 跳过切换动画时直接塞（初始首屏渲染）
     if (skipFade) {
       loadMore(true);
       return;
     }
 
-    // loader 挂在 main.wrap 上 —— listEl 的 innerHTML 清不掉它
-    var loader = ensureGridLoader();
-    loader.classList.add("active");
-
-    // 给浏览器一帧时间把 "加载中..." 绘制出来
-    requestAnimationFrame(function () {
-      loadMore(true);
-      // 塞完新卡片后，再给一帧让浏览器把卡片绘制出来，然后隐藏 loader
-      requestAnimationFrame(function () {
-        loader.classList.remove("active");
-      });
-    });
-  }
-
-  function ensureGridLoader() {
-    var wrap = document.querySelector("main.wrap");
-    if (!wrap._gridLoader) {
-      var el = document.createElement("div");
-      el.className = "grid-loader";
-      el.innerHTML = '<div class="plain-loader">加载中…</div>';
-      wrap.appendChild(el);
-      wrap._gridLoader = el;
-    }
-    return wrap._gridLoader;
+    // 直接替换：清空旧卡片 → 纯文字"卡了"占位 → 下一帧塞新卡片
+    listEl.innerHTML = '<div class="plain-loader" style="grid-column:1/-1;">卡了</div>';
+    requestAnimationFrame(function () { loadMore(true); });
   }
 
   function loadMore(reset) {
