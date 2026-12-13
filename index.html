@@ -542,7 +542,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=275"></script>
+<script src="apps.js?v=276"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1658,54 +1658,93 @@ html { scroll-behavior: smooth; }
   ];
   var _lastEggIdx = -1;
 
+  // —— 彩蛋：5 连点平台切换 / 主题切换 ——
+  // 旧版用 pointerdown + pointerup 全局监听，坑很多：
+  //   1) isEggTarget 只按 id/tag 精确匹配，点 .psw 容器 padding/border 漏判
+  //   2) pointerdown/up 跨元素不对称（按 pointerdown 记 targetEl，pointerup 还得再校验）
+  //   3) 5 次点击同时触发 plat-toggle/theme-switch 的原生行为 → 5 次翻转，UI 回到原状态但副作用在页面上抖
+  //   4) tapTimer / _hint 文案不同步（tapTimer 清 0，hint 还显示 "还差 N 下"）
+  //   5) modal 打开期间点背景关 modal，也可能被误计数
+  //
+  // 改法：click 事件委托（click 自带 "按下+抬起+无位移" 过滤，语义正确）；统一 matchesAny 祖先查找；
+  //       点击不阻断原生行为，但 tap 计数和原生行为独立；modal 打开时暂停计数；单次触发后 2s 冷却。
   (function () {
-    var taps = 0, tapTimer = null, _hint = null;
-    var downX = 0, downY = 0, targetEl = null;
-    var MOVE_THRESHOLD = 5;
-    var EGG_TARGETS = ["plat-toggle", "plat-toggle + .label", ".theme-switch__checkbox"];
+    var TAPS_NEED = 5;
+    var WINDOW_MS = 1400;          // 5 连点必须在这个时间窗内完成
+    var COOLDOWN_MS = 2200;        // 触发一次之后，冷却期内不计
+    var HINT_FROM_TAPS = 3;        // 从第 3 次开始弹 "还差 N 下" 提示
 
+    var taps = 0;
+    var lastTapAt = 0;
+    var cooldownUntil = 0;
+    var hint = null;
+    var hintHideId = null;
+
+    // 彩蛋触发区：平台切换容器 or 主题切换开关（walking 祖先比精确 id/class 稳）
     function isEggTarget(el) {
       if (!el) return false;
-      if (el.id === "plat-toggle") return true;
-      if (el.classList && el.classList.contains("theme-switch__checkbox")) return true;
-
-      if (el.tagName === "LABEL" && el.getAttribute("for") === "plat-toggle") return true;
-
-      var p = el;
-      for (var i = 0; i < 3 && p; i++) {
-        if (p.classList && p.classList.contains("theme-switch")) return true;
-        p = p.parentElement;
+      var node = el;
+      for (var i = 0; i < 4 && node; i++) {
+        var cls = node.classList;
+        if (!cls) { node = node.parentElement; continue; }
+        if (cls.contains("psw")) return true;
+        if (cls.contains("plat-wrap")) return true;
+        if (cls.contains("theme-switch")) return true;
+        node = node.parentElement;
       }
+      // 点 theme-switch 那个 checkbox 本身
+      if (el.classList && el.classList.contains("theme-switch__checkbox")) return true;
       return false;
     }
 
-    function showHint(txt) {
-      if (!_hint) {
-        _hint = document.createElement("div");
-        _hint.style.cssText = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;z-index:99999;pointer-events:none;opacity:0;transition:opacity .2s ease;letter-spacing:.02em;";
-        document.body.appendChild(_hint);
+    function showHint(text) {
+      if (!hint) {
+        hint = document.createElement("div");
+        hint.style.cssText = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;z-index:99999;pointer-events:none;opacity:0;transition:opacity .2s ease;letter-spacing:.02em;";
+        document.body.appendChild(hint);
       }
-      _hint.textContent = txt; _hint.style.opacity = "1";
-      clearTimeout(_hint._hide);
-      _hint._hide = setTimeout(function () { _hint.style.opacity = "0"; }, 700);
+      hint.textContent = text;
+      hint.style.opacity = "1";
+      clearTimeout(hintHideId);
+      hintHideId = setTimeout(function () { hint.style.opacity = "0"; }, 900);
     }
 
-    document.addEventListener("pointerdown", function (e) {
+    function resetHints() {
+      taps = 0;
+      if (hint) {
+        hint.style.opacity = "0";
+        clearTimeout(hintHideId);
+      }
+    }
+
+    // 用 click 委托：比 pointerdown/up 对称、自带 "无位移" 过滤、冒泡到 document 之前已经过所有子元素
+    document.addEventListener("click", function (e) {
+      // modal 打开期间不算（避免关 modal / 关彩蛋的 click 被误记）
+      var modal = document.getElementById("modal");
+      if (modal && modal.classList.contains("open")) return;
+      var eggOverlay = document.getElementById("egg");
+      if (eggOverlay && eggOverlay.classList.contains("open")) return;
+
+      // 冷却期
+      var now = Date.now();
+      if (now < cooldownUntil) return;
+
       if (!isEggTarget(e.target)) return;
-      downX = e.clientX; downY = e.clientY; targetEl = e.target;
-    });
-    document.addEventListener("pointerup", function (e) {
-      if (!targetEl) return;
-      if (!isEggTarget(targetEl)) { targetEl = null; return; }
-      var dx = e.clientX - downX, dy = e.clientY - downY;
-      targetEl = null;
-      if (Math.hypot(dx, dy) > MOVE_THRESHOLD) return;  // 拖拽不算
+
+      // 时间窗：超过 WINDOW_MS 没点就重新计
+      if (now - lastTapAt > WINDOW_MS) taps = 0;
       taps++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(function () { taps = 0; if (_hint) _hint.style.opacity = "0"; }, 1500);
-      if (taps >= 3 && taps < 5) showHint("还差 " + (5 - taps) + " 下 🎯");
-      if (taps >= 5) {
-        taps = 0; if (_hint) _hint.style.opacity = "0";
+      lastTapAt = now;
+
+      if (taps >= HINT_FROM_TAPS && taps < TAPS_NEED) {
+        showHint("还差 " + (TAPS_NEED - taps) + " 下 🎯");
+      }
+
+      if (taps >= TAPS_NEED) {
+        taps = 0;
+        cooldownUntil = now + COOLDOWN_MS;
+        if (hint) { hint.style.opacity = "0"; clearTimeout(hintHideId); }
+
         var idx = Math.floor(Math.random() * EASTER_EGGS.length);
         if (idx === _lastEggIdx) idx = (idx + 1) % EASTER_EGGS.length;
         _lastEggIdx = idx;
@@ -1713,8 +1752,14 @@ html { scroll-behavior: smooth; }
         document.getElementById("egg").classList.add("open");
         console.log("%c🎂 你发现了彩蛋！", "font-size:28px;color:#f5491f;font-weight:bold;");
       }
-    });
 
+      // 时间窗到了自动归零（不再弹 "还差"）
+      setTimeout(function () {
+        if (Date.now() - lastTapAt >= WINDOW_MS) resetHints();
+      }, WINDOW_MS + 30);
+    }, true);  // capture 阶段：早于目标元素的 click handler 运行，但不阻止冒泡 → plat-toggle 正常翻转
+
+    // 彩蛋弹窗关闭
     document.getElementById("egg-close").addEventListener("click", function () {
       document.getElementById("egg").classList.remove("open");
     });
