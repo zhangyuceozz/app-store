@@ -145,36 +145,79 @@ html { scroll-behavior: smooth; }
 .brand-name.brand-mesh { display: inline-block; width: auto; height: 38px; line-height: 0; vertical-align: middle; }
 .elastic-mesh { position: relative; width: 100%; height: 100%; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .elastic-mesh-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* ===== v266 进入页：小卡片滚动展开（ScrollExpand 同款展开：clip-path + 平滑跟随）===== */
+.preloader { display: block; padding: 0; overflow: hidden; }
+.se { position: relative; width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior: contain; }
+.se::-webkit-scrollbar { display: none; }
+.se__track { position: relative; width: 100%; }
+.se__stage { position: sticky; top: 0; width: 100%; height: 100vh; overflow: hidden; }
+.se__frame {
+  position: absolute; inset: 0; clip-path: inset(21% 29% 21% 29% round 24px);
+  background: var(--card, #17171a);
+  box-shadow: inset 0 0 0 1px var(--line, rgba(255,255,255,.09));
+  will-change: clip-path;
+}
+.se__content { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; will-change: transform; }
+.se__content .splash-inner { animation: none; opacity: 1 !important; }
+.se__hint {
+  position: absolute; left: 0; right: 0; bottom: 15%;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: 12px; letter-spacing: .06em; color: var(--muted);
+  pointer-events: none; will-change: opacity, transform;
+}
+.se__hint-arrow { width: 1px; height: 28px; background: linear-gradient(to bottom, currentColor, transparent); animation: seHint 1.9s ease-in-out infinite; }
+@keyframes seHint { 0%, 100% { opacity: .25; transform: translateY(-2px); } 50% { opacity: .85; transform: translateY(4px); } }
+.se__stage .splash-hold { position: absolute; left: 50%; bottom: 6.5%; transform: translateX(-50%); z-index: 4; }
+@media (max-width: 720px) {
+  .se__hint { bottom: 18%; font-size: 11px; }
+  .se__stage .splash-hold { bottom: 5%; }
+}
+@media (prefers-reduced-motion: reduce) { .se__hint-arrow { animation: none; } }
 </style>
 
 </head>
 <body>
 
 <div class="preloader" id="preloader">
-  <div class="splash-inner">
-    <div class="splash-brand">新增软件</div>
-    <div class="bounce-cards" id="bounce-cards"></div>
-    <button type="button" class="splash-hold hold-button" id="splash-hold" data-phase="idle" data-glow="true" data-direction="right" aria-disabled="false">
-      <span class="hold-button__pulse"></span>
-      <span class="hold-button__label">
-        <span class="hold-button__idle">长按进入主站</span>
-        <span class="hold-button__done">正在进入…</span>
-      </span>
-      <span class="hold-button__clip">
-        <span class="hold-button__fill">
-          <span class="hold-button__label hold-button__label--fill">
+  <div class="se" id="splash-se">
+    <div class="se__track">
+      <div class="se__stage">
+        <div class="se__frame" id="se-frame">
+          <div class="se__content" id="se-content">
+            <div class="splash-inner">
+              <div class="splash-brand">新增软件</div>
+              <div class="bounce-cards" id="bounce-cards"></div>
+            </div>
+          </div>
+        </div>
+        <div class="se__hint" id="se-hint">
+          <span>向下滚动 · 看看这次上架了什么</span>
+          <span class="se__hint-arrow" aria-hidden="true"></span>
+        </div>
+        <button type="button" class="splash-hold hold-button" id="splash-hold" data-phase="idle" data-glow="true" data-direction="right" aria-disabled="false">
+          <span class="hold-button__pulse"></span>
+          <span class="hold-button__label">
             <span class="hold-button__idle">长按进入主站</span>
             <span class="hold-button__done">正在进入…</span>
           </span>
-        </span>
-        <span class="hold-button__crest">
-          <span class="hold-button__label hold-button__label--fill">
-            <span class="hold-button__idle">长按进入主站</span>
-            <span class="hold-button__done">正在进入…</span>
+          <span class="hold-button__clip">
+            <span class="hold-button__fill">
+              <span class="hold-button__label hold-button__label--fill">
+                <span class="hold-button__idle">长按进入主站</span>
+                <span class="hold-button__done">正在进入…</span>
+              </span>
+            </span>
+            <span class="hold-button__crest">
+              <span class="hold-button__label hold-button__label--fill">
+                <span class="hold-button__idle">长按进入主站</span>
+                <span class="hold-button__done">正在进入…</span>
+              </span>
+            </span>
           </span>
-        </span>
-      </span>
-    </button>
+        </button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -283,7 +326,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=265"></script>
+<script src="apps.js?v=266"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1584,6 +1627,72 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     host.textContent = label;
     console.warn("elastic brand failed:", e);
   }
+})();</script>
+<script>(function initEntryExpand() {
+  var root = document.getElementById("splash-se");
+  if (!root) return;
+  var track = root.querySelector(".se__track");
+  var stage = root.querySelector(".se__stage");
+  var frame = document.getElementById("se-frame");
+  var content = document.getElementById("se-content");
+  var hint = document.getElementById("se-hint");
+  if (!track || !stage || !frame) return;
+
+  var START_W = 42, START_H = 58, START_R = 24;
+  var DIST = 1.15, HOLD = 0.3, FOLLOW = 0.09;
+  var cur = 0, target = 0, raf = 0, running = false, stageH = 0;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function smoothstep(a, b, x) {
+    var t = Math.min(1, Math.max(0, (x - a) / ((b - a) || 1e-6)));
+    return t * t * (3 - 2 * t);
+  }
+  function measure() {
+    stageH = root.clientHeight || window.innerHeight || 720;
+    stage.style.height = stageH + "px";
+    track.style.height = Math.round(stageH * (1 + DIST + HOLD)) + "px";
+  }
+  function apply(p) {
+    var narrow = (root.clientWidth || 0) < 720;
+    var sw = narrow ? 66 : START_W;
+    var sh = narrow ? 46 : START_H;
+    var baseScale = narrow ? 0.86 : 0.64;
+    var e = smoothstep(0, 1, p);
+    var w = sw + (100 - sw) * e;
+    var h = sh + (100 - sh) * e;
+    var ix = Math.max(0, (100 - w) / 2);
+    var iy = Math.max(0, (100 - h) / 2);
+    var r = START_R * (1 - e);
+    frame.style.clipPath = "inset(" + iy + "% " + ix + "% " + iy + "% " + ix + "% round " + r + "px)";
+    if (content) content.style.transform = "scale(" + (baseScale + (1 - baseScale) * e).toFixed(4) + ")";
+    if (hint) {
+      var gone = smoothstep(0, 0.12, p);
+      hint.style.opacity = String(1 - gone);
+      hint.style.transform = "translate3d(0," + (10 * gone) + "px,0)";
+    }
+  }
+  function readProgress() {
+    var span = stageH * DIST;
+    return Math.min(1, Math.max(0, root.scrollTop / (span || 1)));
+  }
+  function tick() {
+    var k = reduce ? 1 : 1 - Math.exp(-1 / (60 * FOLLOW));
+    cur += (target - cur) * k;
+    if (Math.abs(target - cur) < 0.0004) { cur = target; running = false; }
+    apply(cur);
+    raf = running ? requestAnimationFrame(tick) : 0;
+  }
+  function onScroll() {
+    target = readProgress();
+    if (reduce) { cur = target; apply(cur); return; }
+    if (!running) { running = true; if (!raf) raf = requestAnimationFrame(tick); }
+  }
+  function onResize() { measure(); target = readProgress(); cur = target; apply(cur); }
+
+  measure(); target = readProgress(); cur = target; apply(cur);
+  root.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onResize);
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(root);
 })();</script>
 </body>
 </html>
