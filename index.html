@@ -533,7 +533,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=273"></script>
+<script src="apps.js?v=274"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1380,7 +1380,7 @@ html { scroll-behavior: smooth; }
       bounciness: 0.6,
       enableHover: true,
       pushDistance: 140,
-      hoverScale: 1.05,
+      hoverScale: 1.09,
       borderWidth: 0,
       borderColor: "transparent",
       radius: 22,
@@ -1426,10 +1426,12 @@ html { scroll-behavior: smooth; }
       var el = document.createElement("div");
       el.className = "bounce-cards__card";
       el.style.zIndex = String(i + 1);
-      var iconBg = app.icon
-        ? '<img class="bc-img" src="' + esc(app.icon) + '" alt="" loading="lazy">'
+      // 进入页卡片用应用截图，别用 icon（icon 自带的白底在深色卡上像一块白瓷砖）
+      var art = app.preview || app.icon;
+      var iconBg = art
+        ? '<img class="bc-img" src="' + esc(art) + '" alt="" loading="lazy">'
         : "";
-      var avatar = !app.icon
+      var avatar = !art
         ? '<div class="bc-avatar">' + esc((app.name || "?").charAt(0)) + '</div>'
         : "";
 
@@ -1538,45 +1540,23 @@ html { scroll-behavior: smooth; }
       raf = requestAnimationFrame(frame);
     };
 
-    var pick = function (event) {
-      var rect = root.getBoundingClientRect();
-      var px = event.clientX - rect.left - rect.width / 2;
-      var py = event.clientY - rect.top - rect.height / 2;
-      var best = -1, distance = Infinity;
-      slots.forEach(function (slot, i) {
-        var gap = Math.abs(px - slot.x);
-        if (gap < distance) { distance = gap; best = i; }
+    // 逐张卡片绑定 hover：鼠标落到哪一张，就只放大那一张
+    // （之前用 pointermove + 插槽坐标做命中判定，邻居被推开后坐标对不上，容易选错卡）
+    cardRefs.forEach(function (el, i) {
+      el.addEventListener("pointerenter", function () {
+        if (!cfg.enableHover) return;
+        if (state.hovered !== i) { state.hovered = i; wake(); }
       });
-      if (best < 0) return -1;
-      var slot = slots[best];
-      var half = cardSize / 2;
-      if (Math.abs(py - slot.y) > half + 12 || distance > half + 12) return -1;
-      if (state.hovered >= 0 && state.hovered !== best) {
-        var cur = slots[state.hovered];
-        if (cur && Math.abs(px - cur.x) - distance < 6) return state.hovered;
-      }
-      return best;
-    };
-
-    var onMove = function (event) {
-      var next = pick(event);
-      if (next !== state.hovered) { state.hovered = next; wake(); }
-    };
+      el.addEventListener("click", function () {
+        var card = bodies[i];
+        if (card && !reduce) card.vs -= 2.2;
+        wake();
+      });
+    });
     var onLeave = function () {
       if (state.hovered !== -1) { state.hovered = -1; wake(); }
     };
-    var onClick = function (event) {
-      var index = pick(event);
-      if (index < 0) return;
-      var card = bodies[index];
-      if (card && !reduce) card.vs -= 2.2;
-      wake();
-    };
-
-    root.addEventListener("pointermove", onMove);
-    root.addEventListener("pointerdown", onMove);
     root.addEventListener("pointerleave", onLeave);
-    root.addEventListener("click", onClick);
 
     var relayoutTimer = 0;
     window.addEventListener("resize", function () {
