@@ -233,7 +233,7 @@ window.APPS = [
     date: "2026-11-01",
     tagline: "长寿防病、省钱理财、法律红线、恋爱婚育、出国",
     description: "HowToLiveBetter 是 eternity4719 开源的中文人生指南项目——68k+⭐，用 Python + AI 生成，内容覆盖：长寿与防病、急救知识、省钱理财与法律红线、失业与工伤、医保社保、恋爱与婚育、怀孕与育儿、创业与合规、出国指南……不是鸡汤，是干货清单，按主题分章节，有具体数字和操作步骤。输出格式多：EPUB（手机/平板读）、PDF、离线 HTML（浏览器双击打开就行）、Anki 卡片（知识条目做成记忆卡片）。MIT 协议，完全免费。",
-    icon: "apps/howtolivebetter/icon.webp",
+    icon: "apps/howtolivebetter/icon.svg",
     preview: "apps/howtolivebetter/preview.webp",
     downloads: [
       { platform: "EPUB（推荐，手机/平板）", file: "/dl/apps/howtolivebetter/download/HowToLiveBetter.epub", size: "—" },
@@ -467,7 +467,7 @@ window.APPS = [
     date: "2026-10-31",
     tagline: "一键解析 8 大网盘直链，油猴脚本",
     description: "LinkSwift 是一个油猴（Tampermonkey）脚本，在网盘网页上一键提取直链下载地址。支持百度网盘、阿里云盘、中国移动云盘、天翼云盘、迅雷云盘、夸克网盘、UC网盘、123云盘共 8 大平台。解析完成后可一键推送给 Aria2、Motrix、IDM 等下载器，自动精简网盘界面、支持自定义主题色。GitHub 35k+⭐，AGPL-3.0 开源。",
-    icon: "apps/linkswift/icon.webp",
+    icon: "apps/linkswift/icon.svg",
     preview: "apps/linkswift/preview.webp",
     downloads: [
       { platform: "油猴脚本（全浏览器通用）", file: "/dl/apps/linkswift/download/LinkSwift.user.js", size: "783 KB" },
