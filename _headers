@@ -1,0 +1,23 @@
+# HTML — 短缓存 + ETag 协商（每次发布新版本号就强制刷新）
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# JS 数据文件 — 1小时缓存（带版本号）
+/apps.js
+  Cache-Control: public, max-age=3600
+
+# Worker — 不缓存
+/_worker.js
+  Cache-Control: no-store
+
+# 图片/静态资源 — 永久缓存（文件名不变就不变）
+/apps/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 品牌资源 — 永久缓存
+/favicon.ico
+  Cache-Control: public, max-age=31536000, immutable
+/favicon-32.png
+  Cache-Control: public, max-age=31536000, immutable
+/brand-logo.png
+  Cache-Control: public, max-age=31536000, immutable
