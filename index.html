@@ -122,6 +122,24 @@ html { scroll-behavior: smooth; }
   main.wrap { padding-bottom: 132px; }
   .branched-menu { max-width: 340px; }
 }
+
+/* ===== v263 卡片跟随鼠标：3D 倾斜 + 跟手光斑 =====
+   之前只有 pointermove 改 transform，但父级没有 perspective，rotateX/Y 是正交投影，视觉上几乎看不出倾斜 */
+.grid { perspective: 1200px; perspective-origin: 50% 40%; }
+.card { --mx: 50%; --my: 50%; transform-style: preserve-3d; will-change: transform; }
+.card::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(220px circle at var(--mx) var(--my), var(--tc-sheen, rgba(255,255,255,.13)), transparent 62%);
+  opacity: 0; transition: opacity .28s ease;
+}
+.card[data-active]::after { opacity: 1; }
+.card[data-active] { transition: transform .07s linear, box-shadow .24s ease, border-color .24s ease; }
+:root { --tc-sheen: rgba(255,255,255,.13); }
+[data-theme="light"] { --tc-sheen: rgba(0,0,0,.055); }
+@media (prefers-color-scheme: light) { [data-theme="auto"] { --tc-sheen: rgba(0,0,0,.055); } }
+@media (prefers-reduced-motion: reduce) {
+  .card::after { display: none; }
+}
 </style>
 
 </head>
@@ -260,7 +278,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=262"></script>
+<script src="apps.js?v=263"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -889,6 +907,8 @@ html { scroll-behavior: smooth; }
 
         var rx = (-ny * AMP).toFixed(3);
         var ry = (nx * AMP).toFixed(3);
+        card.style.setProperty("--mx", (e.clientX - rect.left).toFixed(1) + "px");
+        card.style.setProperty("--my", (e.clientY - rect.top).toFixed(1) + "px");
         card.style.transform = "translate3d(0,0,0) rotateX(" + rx + "deg) rotateY(" + ry + "deg) scale(1.04)";
         card.setAttribute("data-active", "");
       }
@@ -901,7 +921,9 @@ html { scroll-behavior: smooth; }
       card.addEventListener("pointermove", onMove, { passive: true });
       card.addEventListener("pointerleave", onLeave);
       card.addEventListener("pointercancel", onLeave);
-      card.addEventListener("pointerdown", function () { card.style.transform = card.style.transform + " scale(0.98)"; });
+      card.addEventListener("pointerdown", function () {
+        card.style.transform = card.style.transform.replace(/scale\([^)]*\)/, "scale(0.985)");
+      });
       card.addEventListener("pointerup", function () {  });
     }
 
