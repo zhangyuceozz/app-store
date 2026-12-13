@@ -10,6 +10,10 @@ $gitExe = (Get-Command git -ErrorAction SilentlyContinue).Source
 if (-not $gitExe) { $gitExe = 'C:\Program Files\Git\cmd\git.exe' }
 if (-not (Test-Path -LiteralPath $gitExe -PathType Leaf)) { throw 'Git executable not found' }
 
+# wrangler.cmd needs node on PATH
+$nodeDir = 'C:\Program Files\nodejs'
+if (Test-Path -LiteralPath (Join-Path $nodeDir 'node.exe')) { $env:PATH = "$nodeDir;$env:PATH" }
+
 $wrangler = (Get-Command wrangler -ErrorAction SilentlyContinue).Source
 if (-not $wrangler) { $wrangler = Join-Path $env:APPDATA 'npm\wrangler.cmd' }
 if (-not (Test-Path -LiteralPath $wrangler -PathType Leaf)) { throw 'Wrangler executable not found' }
