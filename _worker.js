@@ -143,6 +143,13 @@ const MAP = {
   "piik-app-darwin-amd64.zip": "/TNTcraftHIM/Piik/releases/download/v2.9.0/piik-app-darwin-amd64.zip",
   // Piik (piik)
   "piik-app-linux-amd64.zip": "/TNTcraftHIM/Piik/releases/download/v2.9.0/piik-app-linux-amd64.zip",
+  // Path of Building 2 (PathOfBuildingCommunity) v0.24.0
+  "PathOfBuildingCommunity-PoE2-Setup.exe": "/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/download/v0.24.0/PathOfBuildingCommunity-PoE2-Setup.exe",
+  "PathOfBuildingCommunity-PoE2-Portable.zip": "/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/download/v0.24.0/PathOfBuildingCommunity-PoE2-Portable.zip",
+  // GitHalo (chobitsX) v0.9.19
+  "GitHalo-0.9.19-macos-arm64.dmg": "/chobitsX/githalo/releases/download/v0.9.19/GitHalo-0.9.19-macos-arm64.dmg",
+  "GitHalo-0.9.19-macos-x86_64.dmg": "/chobitsX/githalo/releases/download/v0.9.19/GitHalo-0.9.19-macos-x86_64.dmg",
+  "GitHalo-0.9.19-windows-x86_64-setup.exe": "/chobitsX/githalo/releases/download/v0.9.19/GitHalo-0.9.19-windows-x86_64-setup.exe",
 };
 
 async function fetchUpstream(upstreamPath) {

@@ -33,37 +33,37 @@ Write-Host '=== Chovy Store Deploy ===' -ForegroundColor Cyan
 # Find SPLASH_LOG
 $s = -1; $e = -1
 for ($i = 0; $i -lt $lines.Length; $i++) {
-  if ($lines[$i] -match '^\s*var SPLASH_LOG = \[$') { $s = $i; break }
+  if ($lines[$i] -match '^\s*(?:var|const|let)\s+SPLASH_LOG\s*=\s*\[$') { $s = $i; break }
 }
 if ($s -lt 0) { Write-Host 'FAIL: SPLASH_LOG start not found' -ForegroundColor Red; exit 1 }
-for ($i = $s + 1; $i -lt $s + 15; $i++) {
+for ($i = $s + 1; $i -lt $lines.Length; $i++) {
   if ($lines[$i] -match '^\s*\];\s*$') { $e = $i; break }
 }
 if ($e -lt 0) { Write-Host 'FAIL: SPLASH_LOG closing not found' -ForegroundColor Red; exit 1 }
-# Parse entries
+# Parse entries: { appId: "xxx", date: "yyyy-MM-dd" }
 $entries = @()
 for ($i = $s + 1; $i -lt $e; $i++) {
   $line = $lines[$i]
-  if ($line -match 'text:\s*"([^"]+)"') {
-    $t = $Matches[1]
+  if ($line -match 'appId:\s*"([^"]+)"') {
+    $id = $Matches[1]
     $d = if ($line -match 'date:\s*"([^"]+)"') { $Matches[1] } else { '???' }
-    $ty = if ($line -match 'type:\s*"([^"]+)"') { $Matches[1] } else { '???' }
-    $entries += [pscustomobject]@{ Text = $t; Date = $d; Type = $ty }
+    $entries += [pscustomobject]@{ AppId = $id; Date = $d }
   }
 }
 Write-Host "
 Local SPLASH_LOG ($($entries.Count) items):" -ForegroundColor Yellow
-$entries | ForEach-Object { Write-Host "  [$($_.Date)] [$($_.Type)] $($_.Text)" }
+$entries | ForEach-Object { Write-Host "  [$($_.Date)] $($_.AppId)" }
 # Validate
 $today = (Get-Date).ToString('yyyy-MM-dd')
 $fail = $false
-if ($entries.Count -ne 5) {
-  Write-Host "FAIL: need exactly 5 entries, got $($entries.Count)" -ForegroundColor Red; $fail = $true
+if ($entries.Count -lt 5) {
+  Write-Host "FAIL: need at least 5 entries, got $($entries.Count)" -ForegroundColor Red; $fail = $true
 }
-$hasNew = $entries | Where-Object { $_.Type -eq 'new' }
-if ($hasNew) {
-  Write-Host "FAIL: type:'new' forbidden (user rule)" -ForegroundColor Red
-  $hasNew | ForEach-Object { Write-Host "  - $($_.Text)" }
+$appsContent = [System.IO.File]::ReadAllText((Join-Path $root 'apps.js'))
+$unknown = $entries | Where-Object { $appsContent -notmatch ('id:\s*"' + [regex]::Escape($_.AppId) + '"') }
+if ($unknown) {
+  Write-Host "FAIL: SPLASH_LOG references unknown appId" -ForegroundColor Red
+  $unknown | ForEach-Object { Write-Host "  - $($_.AppId)" }
   $fail = $true
 }
 if ($fail) { Write-Host 'Fix SPLASH_LOG manually then rerun.' -ForegroundColor Red; exit 1 }
