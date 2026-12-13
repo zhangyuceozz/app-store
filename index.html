@@ -357,6 +357,14 @@ html { scroll-behavior: smooth; }
   mask-composite: exclude;
 }
 .glare-hover__band--rim { background: var(--gh-rim); }
+
+/* ===== v271 悬停：改为逐帧插值跟手，去掉 transform 的 CSS 过渡（避免双重缓动造成“卡顿/僵”） ===== */
+.card,
+.card[data-active],
+.dl-btn,
+.dl-btn[data-active] {
+  transition: box-shadow .3s ease, border-color .3s ease, background-color .3s ease, width .4s ease, opacity .3s ease;
+}
 </style>
 
 </head>
@@ -509,7 +517,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=270"></script>
+<script src="apps.js?v=271"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1167,34 +1175,76 @@ html { scroll-behavior: smooth; }
       card._tcBound = true;
 
       var AMP = 10;
+      var tx = 0, ty = 0, cx = 0, cy = 0, scale = 1, tscale = 1, raf = 0, inside = false;
+
+      function paint() {
+        card.style.transform =
+          "translate3d(0,0,0) rotateX(" + (-cy * AMP).toFixed(2) + "deg) rotateY(" + (cx * AMP).toFixed(2) +
+          "deg) scale(" + scale.toFixed(4) + ")";
+      }
+
+      function tick() {
+        var k = 0.16;
+        cx += (tx - cx) * k;
+        cy += (ty - cy) * k;
+        scale += (tscale - scale) * k;
+        paint();
+        var moving =
+          Math.abs(tx - cx) > 0.0015 ||
+          Math.abs(ty - cy) > 0.0015 ||
+          Math.abs(tscale - scale) > 0.0008;
+        if (moving) {
+          raf = requestAnimationFrame(tick);
+        } else {
+          raf = 0;
+          if (!inside) {
+            card.style.transform = "";
+            card.removeAttribute("data-active");
+          }
+        }
+      }
+
+      function wake() {
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
 
       function onMove(e) {
         var rect = card.getBoundingClientRect();
-        var nx = ((e.clientX - rect.left) - rect.width/2) / (rect.width/2);
-        var ny = ((e.clientY - rect.top) - rect.height/2) / (rect.height/2);
+        var nx = ((e.clientX - rect.left) - rect.width / 2) / (rect.width / 2);
+        var ny = ((e.clientY - rect.top) - rect.height / 2) / (rect.height / 2);
         nx = Math.max(-1, Math.min(1, nx));
         ny = Math.max(-1, Math.min(1, ny));
-
-        var rx = (-ny * AMP).toFixed(3);
-        var ry = (nx * AMP).toFixed(3);
+        tx = nx;
+        ty = ny;
+        inside = true;
+        tscale = 1.04;
         card.style.setProperty("--mx", (e.clientX - rect.left).toFixed(1) + "px");
         card.style.setProperty("--my", (e.clientY - rect.top).toFixed(1) + "px");
-        card.style.transform = "translate3d(0,0,0) rotateX(" + rx + "deg) rotateY(" + ry + "deg) scale(1.04)";
-        card.setAttribute("data-active", "");
+        if (!card.hasAttribute("data-active")) card.setAttribute("data-active", "");
+        wake();
       }
 
       function onLeave() {
-        card.style.transform = "";
-        card.removeAttribute("data-active");
+        inside = false;
+        tx = 0;
+        ty = 0;
+        tscale = 1;
+        wake();
       }
 
       card.addEventListener("pointermove", onMove, { passive: true });
       card.addEventListener("pointerleave", onLeave);
       card.addEventListener("pointercancel", onLeave);
       card.addEventListener("pointerdown", function () {
-        card.style.transform = card.style.transform.replace(/scale\([^)]*\)/, "scale(0.985)");
+        tscale = 0.985;
+        wake();
       });
-      card.addEventListener("pointerup", function () {  });
+      card.addEventListener("pointerup", function () {
+        if (inside) {
+          tscale = 1.04;
+          wake();
+        }
+      });
     }
 
     function refresh() {
