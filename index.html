@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>应用商店</title>
+<!-- 性能：Cloudflare Pages 在中国 TLS 握手慢（1-2s/次），同一 origin 但不同资源会被派到不同节点 -->
+<!-- dns-prefetch 提前发起 DNS，preconnect 提前 TLS 握手 → 首屏省 2 个 RTT -->
+<link rel="dns-prefetch" href="//chovy.cc.cd">
+<link rel="preconnect" href="https://chovy.cc.cd" crossorigin>
+<link rel="preconnect" href="https://ah0.cc.cd" crossorigin>
+<!-- 外部脚本：apps.js 必须在 head 同步执行（给 window 挂数据）；其余三个放到 head 加 defer：让浏览器尽早下载但不阻塞 DOM 构建 -->
+<link rel="preload" as="image" href="brand-logo.png" fetchpriority="high">
+<script src="elastic-brand.js?v=1" defer></script>
+<script src="glare-hover.js?v=1" defer></script>
+<script src="profile-card.js?v=1" defer></script>
 <meta name="description" content="免费的小工具，支持 Windows 与 macOS。">
 <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
@@ -542,7 +552,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=277"></script>
+<script src="apps.js?v=278"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1897,10 +1907,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }, { passive: true });
 })();
 </script>
-<script src="elastic-brand.js?v=1"></script>
-<script src="glare-hover.js?v=1"></script>
-<script src="profile-card.js?v=1"></script>
 <script>(function () {
+  // 依赖：glare-hover.js (defer) 必须先于本脚本执行 → DOMContentLoaded 保证
+  document.addEventListener("DOMContentLoaded", function () {
   var SEL = ".c-icon, .modal .head img, .modal .head .avatar, .brand-logo-wrap";
   var queued = false;
   function run() {
@@ -1930,8 +1939,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   queue();
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+  });
 })();</script>
 <script>(function () {
+  // 依赖：elastic-brand.js (defer) 必须先于本脚本执行
+  document.addEventListener("DOMContentLoaded", function () {
   var host = document.getElementById("brand-name");
   if (!host || !window.ElasticBrand) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1974,6 +1986,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     host.textContent = label;
     console.warn("elastic brand failed:", e);
   }
+  });
 })();</script>
 <script>(function initEntryExpand() {
   var root = document.getElementById("splash-se");
