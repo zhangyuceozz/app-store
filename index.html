@@ -42,7 +42,7 @@
 }
 @media (max-width: 900px) {
  main.wrap { flex-direction: column; gap: 22px; }
- .side { width: 100%; position: static; max-height: none; overflow: visible; padding-right: 0; } .plat-wrap { left: auto; right: 14px; bottom: 14px; transform: scale(.88); transform-origin: right bottom; } .plat-note { display: none; }
+ .side { width: 100%; position: static; max-height: min(46vh, 420px); overflow-y: auto; padding-right: 0; margin-bottom: 6px; } .plat-wrap { left: auto; right: 14px; bottom: 14px; transform: scale(.88); transform-origin: right bottom; } .plat-note { display: none; }
  .branched-menu { --bm-w: 100%; max-width: 100%; }
  .grid { grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 14px; }
  .lb-inner { flex-direction: column; gap: 18px; justify-content: flex-start; padding: 10vh 24px 24px; overflow-y: auto; }
@@ -188,7 +188,7 @@
   </div>
 </div>
 
-<script src="apps.js?v=259"></script>
+<script src="apps.js?v=260"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
