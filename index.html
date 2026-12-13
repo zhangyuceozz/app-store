@@ -313,6 +313,50 @@ html { scroll-behavior: smooth; }
   box-shadow: 0 10px 26px -12px rgba(59,130,246,.55);
 }
 @media (prefers-reduced-motion: reduce) { .dl-btn::after { display: none; } }
+
+/* ===== v269 头像 GlareHover（组件 CSS 原文）===== */
+.glare-hover {
+  position: relative;
+  display: inline-grid;
+  vertical-align: top;
+  place-items: center;
+  width: var(--gh-width);
+  height: var(--gh-height);
+  background: var(--gh-bg);
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-br);
+  overflow: hidden;
+  isolation: isolate;
+}
+.glare-hover__glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  opacity: 0;
+  mix-blend-mode: var(--gh-blend);
+  pointer-events: none;
+}
+.glare-hover__band {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: var(--gh-glare);
+  will-change: transform;
+}
+.glare-hover__rim {
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+}
+.glare-hover__band--rim { background: var(--gh-rim); }
 </style>
 
 </head>
@@ -465,7 +509,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=268"></script>
+<script src="apps.js?v=269"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1747,6 +1791,38 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <script src="elastic-brand.js?v=1"></script>
+<script src="glare-hover.js?v=1"></script>
+<script>(function () {
+  var SEL = ".c-icon, .modal .head img, .modal .head .avatar";
+  var queued = false;
+  function run() {
+    queued = false;
+    var els = document.querySelectorAll(SEL);
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.__ghRoot || el.closest(".glare-hover")) continue;
+      window.GlareHover.wrap(el, {
+        mode: "hover",
+        variant: "streak",
+        glareColor: "#ffffff",
+        glareOpacity: 0.5,
+        glareSize: 30,
+        softness: 0.6,
+        glareAngle: -45,
+        blendMode: "screen",
+        rimGlint: true,
+        transitionDuration: 650
+      });
+    }
+  }
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(run);
+  }
+  queue();
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+})();</script>
 <script>(function () {
   var host = document.getElementById("brand-name");
   if (!host || !window.ElasticBrand) return;
