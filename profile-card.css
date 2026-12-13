@@ -1,7 +1,7 @@
-/* ProfileCard — React Bits 组件的 CSS 原文（按下载卡的作用域收窄，公式与数值未改） */
-.dls { perspective: 1000px; }
+/* ProfileCard — React Bits 组件的 CSS 原文（下载条 + modal panel 都用这套） */
+.dls, .modal { perspective: 1000px; }
 
-.dl-btn.profile-card {
+.profile-card {
   --pc-light-x: 50%;
   --pc-light-y: 50%;
   --pc-pointer-x: 50%;
@@ -21,18 +21,18 @@
   transform-style: preserve-3d;
 }
 
-.dl-btn.profile-card .profile-card__sheen,
-.dl-btn.profile-card .profile-card__holo,
-.dl-btn.profile-card .profile-card__glare,
-.dl-btn.profile-card .profile-card__shade,
-.dl-btn.profile-card .profile-card__rim {
+.profile-card__sheen,
+.profile-card__holo,
+.profile-card__glare,
+.profile-card__shade,
+.profile-card__rim {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
 }
 
-.dl-btn.profile-card .profile-card__sheen {
+.profile-card__sheen {
   background: radial-gradient(
     farthest-corner circle at calc(var(--pc-light-x) - 10px) calc(var(--pc-light-y) - 10px),
     var(--pc-sheen) 0%,
@@ -41,7 +41,7 @@
   opacity: calc(var(--pc-holo) * var(--pc-active));
 }
 
-.dl-btn.profile-card .profile-card__holo {
+.profile-card__holo {
   --pc-spectrum: repeating-linear-gradient(
     0deg,
     hsl(2, 100%, 73%) 5%,
@@ -91,7 +91,7 @@
   mask-repeat: repeat;
 }
 
-.dl-btn.profile-card .profile-card__glare {
+.profile-card__glare {
   background: radial-gradient(
     farthest-corner circle at var(--pc-light-x) var(--pc-light-y),
     rgba(255, 255, 255, 0.8) 0%,
@@ -102,7 +102,7 @@
   opacity: calc(var(--pc-glare) * var(--pc-active));
 }
 
-.dl-btn.profile-card .profile-card__shade {
+.profile-card__shade {
   background: radial-gradient(
     farthest-corner circle at var(--pc-light-x) var(--pc-light-y),
     transparent 30%,
@@ -111,8 +111,11 @@
   opacity: calc(var(--pc-glare) * var(--pc-tilt));
 }
 
-.dl-btn.profile-card .profile-card__rim {
+.profile-card__rim {
   box-shadow:
     inset 0 0 0 1px var(--pc-frame-edge),
     inset 0 1px 0 var(--pc-frame-highlight);
 }
+
+/* modal panel：全息弱一点（不然内容被遮住），光斑/阴影更明显 */
+.modal .panel.profile-card { --pc-holo: 0.35; --pc-glare: 0.55; }

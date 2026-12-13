@@ -178,7 +178,8 @@
   }
 
   function refresh() {
-    const nodes = document.querySelectorAll(".dl-btn");
+    // 下载条 + modal 整张 panel 都有 ProfileCard 特效
+    const nodes = document.querySelectorAll(".dl-btn, .modal .panel");
     for (let i = 0; i < nodes.length; i++) {
       if (!nodes[i].__pcBound) attach(nodes[i]);
     }

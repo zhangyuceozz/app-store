@@ -277,6 +277,15 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   .card::after { display: none; }
 }
+/* modal panel 整张卡片也跟手光斑 + isolation（让 ::after / ProfileCard 特效层叠正确） */
+.modal .panel { --mx: 50%; --my: 50%; isolation: isolate; transform-style: preserve-3d; will-change: transform; }
+.modal .panel::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(340px circle at var(--mx) var(--my), var(--tc-sheen, rgba(255,255,255,.14)), transparent 65%);
+  opacity: 0; transition: opacity .28s ease;
+}
+.modal .panel[data-active]::before { opacity: 1; }
+.modal .panel[data-active] { transition: transform .08s linear; }
 
 /* ===== v264 左上角品牌名：ElasticMesh 3D 膨胀字 ===== */
 .brand-name.brand-mesh { display: inline-block; width: auto; height: 38px; line-height: 0; vertical-align: middle; }
@@ -533,7 +542,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=274"></script>
+<script src="apps.js?v=275"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1091,6 +1100,7 @@ html { scroll-behavior: smooth; }
       '<div class="sec"><h4>下载</h4>' + dlBtns + "</div>" +
       inst +
       usage;
+    panel.setAttribute("data-tc", "");  // modal 整张 panel 也跟手 + 光斑
     document.getElementById("modal").classList.add("open");
 
     setTimeout(function () { if (window.__tcRefresh) window.__tcRefresh(); }, 0);
@@ -1192,8 +1202,10 @@ html { scroll-behavior: smooth; }
       if (card._tcBound) return;
       card._tcBound = true;
 
+      // modal panel 跟手幅度小（面板大，倾斜 4° 就够）；下载条已被排除；列表卡片 10°
       var AMP = 10;
       if (card.classList.contains("dl-btn")) { card._tcBound = false; return; }
+      if (card.classList.contains("panel")) AMP = 4;
       var tx = 0, ty = 0, cx = 0, cy = 0, scale = 1, tscale = 1, raf = 0, inside = false;
 
       function paint() {
