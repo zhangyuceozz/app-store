@@ -156,26 +156,48 @@ async function fetchUpstream(upstreamPath) {
   const upstream = upstreamPath.startsWith("http")
     ? upstreamPath
     : "https://github.com" + upstreamPath;
-  // 逐个试 mirror，最后 fallback 到 GitHub 直链
+  // 并行 race：所有 mirror + GitHub 直链同时发，谁先返回 ok 用谁
+  // 最坏情况从 N×30s 降到 1×15s
   const sources = [
     ...MIRRORS.map(m => m + "/" + upstream),
-    upstream, // GitHub 直链 fallback
+    upstream,
   ];
-  let lastErr = null;
-  for (const url of sources) {
-    try {
-      const resp = await fetch(url, {
-        cf: { cacheEverything: true, cacheTtl: 86400 },
-        headers: { "User-Agent": "ChovyStore/1.0" },
-        redirect: "follow",
-      });
-      if (resp.ok) return resp;
-      lastErr = "HTTP " + resp.status;
-    } catch (e) {
-      lastErr = e.message;
-    }
+
+  const acList = [];
+  const fetchOne = (url) => {
+    const ac = new AbortController();
+    acList.push(ac);
+    return fetch(url, {
+      cf: { cacheEverything: true, cacheTtl: 86400 },
+      headers: { "User-Agent": "ChovyStore/1.0" },
+      redirect: "follow",
+      signal: ac.signal,
+    }).then((resp) => {
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      // 赢了，取消其他所有
+      acList.forEach((a) => a.abort());
+      return resp;
+    });
+  };
+
+  const promises = sources.map(fetchOne);
+
+  // 用 Promise.any：只要有一个 resolve 就返回那个，全部 reject 才报错
+  // 每个请求 15s 超时兜底
+  const withTimeout = promises.map((p) =>
+    Promise.race([
+      p,
+      new Promise((_, rej) =>
+        setTimeout(() => rej(new Error("timeout")), 15000)
+      ),
+    ])
+  );
+
+  try {
+    return await Promise.any(withTimeout);
+  } catch (e) {
+    return new Response("All sources failed: " + (e.errors || []).map(x => x.message).join(", "), { status: 502 });
   }
-  return new Response("All mirrors failed: " + lastErr, { status: 502 });
 }
 
 export default {

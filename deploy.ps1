@@ -1,5 +1,4 @@
-﻿# Chovy Store Deploy Script
-param([string]$Msg = 'auto deploy')
+﻿param([string]$Msg = 'auto deploy')
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 
@@ -29,7 +28,6 @@ if (-not $env:CLOUDFLARE_API_TOKEN -and (Test-Path -LiteralPath $tokenFile -Path
   $env:CLOUDFLARE_API_TOKEN = (Get-Content -LiteralPath $tokenFile -Raw).Trim()
   Write-Host 'Token loaded from .cf-token' -ForegroundColor DarkGreen
 }
-if (-not $env:CLOUDFLARE_API_TOKEN) { Write-Host 'WARN: no token' -ForegroundColor DarkYellow }
 
 $today = (Get-Date).ToString('yyyy-MM-dd')
 Write-Host '=== Chovy Store Deploy ===' -ForegroundColor Cyan
@@ -53,23 +51,17 @@ $ids = [regex]::Matches($appsContent, 'id:\s*"([^"]+)"') | ForEach-Object { $_.G
 Write-Host "apps: $($ids.Count)" -ForegroundColor Yellow
 if ($ids.Count -lt 10) { throw 'apps.js empty' }
 
-# --- 3. bump cache-buster ---
+# --- 3. bump cache-buster (hardcoded names, safe and simple) ---
 $indexPath = Join-Path $root 'index.html'
 $content = [System.IO.File]::ReadAllText($indexPath)
 $m = [regex]::Match($content, 'apps\.js\?v=(\d+)')
 if (-not $m.Success) { throw 'index.html missing apps.js?v=N' }
 $oldVer = [int]$m.Groups[1].Value
 $newVer = $oldVer + 1
-$content = $content.Replace("apps.js?v=$oldVer", "apps.js?v=$newVer")
-# bump all src/href .js .css refs with ?v=N
-$pattern = '(src|href)="([^"\s]+\.(js|css))\?v=(\d+)"'
-$allRefs = [regex]::Matches($content, $pattern)
-foreach ($ref in $allRefs) {
-  $full = $ref.Value
-  $prefix = $ref.Groups[1].Value
-  $name = $ref.Groups[2].Value
-  $replacement = "$prefix=$name?v=$newVer`""
-  $content = $content.Replace($full, $replacement)
+# hardcoded list of known external refs
+$refs = @('apps.js','elastic-brand.js','glare-hover.js','profile-card.js','profile-card.css','favicon.ico')
+foreach ($name in $refs) {
+  $content = $content.Replace("$name?v=$oldVer", "$name?v=$newVer")
 }
 [System.IO.File]::WriteAllText($indexPath, $content, (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "cache-buster: v$oldVer -> v$newVer" -ForegroundColor Green
@@ -89,13 +81,13 @@ foreach ($proj in @('chovy', 'ah0', 'zzamdh')) {
   if ($LASTEXITCODE -ne 0) { Write-Host "FAIL: $proj" -ForegroundColor Red; exit 1 }
 }
 
-# --- 6. verify live ---
+# --- 6. verify ---
 Write-Host '--- live verify ---' -ForegroundColor Yellow
 Start-Sleep -Seconds 3
 foreach ($host_ in @('https://chovy.cc.cd/', 'https://ah0.cc.cd/', 'https://zzamdh.cc.cd/')) {
   try {
     $ProgressPreference = 'SilentlyContinue'
-    $r = Invoke-WebRequest -Uri ($host_ + '?t=' + $stamp) -UseBasicParsing -TimeoutSec 30
+    $r = Invoke-WebRequest -Uri ($host_ + '?t=' + $stamp) -UseBasicParsing -TimeoutSec 15
     $liveVer = [regex]::Match($r.Content, 'apps\.js\?v=(\d+)').Groups[1].Value
     if ($liveVer -eq "$newVer") { Write-Host "  $host_ v$liveVer OK" -ForegroundColor Green }
     else { Write-Host "  $host_ v$liveVer (expect v$newVer)" -ForegroundColor DarkYellow }
