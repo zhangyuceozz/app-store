@@ -1,7 +1,7 @@
 # Chovy Store Deploy Script
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File deploy.ps1 -Msg "your message"
-# Automatically: snapshot to USB version-backups -> bump cache-buster -> git push -> deploy chovy + ah0 -> verify live
+# Automatically: snapshot -> bump cache-buster -> git push -> deploy chovy + ah0 + zzamdh -> verify live
 param([string]$Msg = 'auto deploy')
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -70,15 +70,18 @@ $m = [regex]::Match($content, 'apps\.js\?v=(\d+)')
 if (-not $m.Success) { throw 'cache-buster pattern apps.js?v=N missing in index.html' }
 $oldVer = [int]$m.Groups[1].Value
 $newVer = $oldVer + 1
+# apps.js 版本号递增
 $content = $content.Replace("apps.js?v=$oldVer", "apps.js?v=$newVer")
-# 同时 bump 所有其他外部 JS/CSS 的 ?v= 版本，保证改了 profile-card.js / glare-hover.js 等不会被旧缓存拦住
-# 先收集所有 `<script src="xxx.js?v=N">` 和 `<link href="xxx.css?v=N">` 的匹配
-$bumpRegex = '(?<=[/.])(\w+(?:-\w+)*)\.(js|css)\?v=(\d+)'
-$matches2 = [regex]::Matches($content, $bumpRegex)
-foreach ($m2 in $matches2) {
-  $old = $m2.Value
-  $new = "$($m2.Groups[1].Value).$($m2.Groups[2].Value)?v=$newVer"
-  $content = $content.Replace($old, $new)
+# 同时 bump 所有其他外部 JS/CSS 的 ?v= 版本 — 抓 src="xxx.js?v=N" 和 href="xxx.css?v=N"
+$allRefs = [regex]::Matches($content, '(src|href)="([^"\s]+)\.(js|css)\?v=(\d+)"')
+foreach ($ref in $allRefs) {
+  $oldRef = $ref.Value
+  $name = $ref.Groups[2].Value
+  $ext = $ref.Groups[3].Value
+  $newRef = "$($ref.Groups[1].Value)=$name.$ext?v=$newVer"
+  if ($oldRef.Length -gt 0 -and $oldRef -ne $newRef) {
+    $content = $content.Replace($oldRef, $newRef)
+  }
 }
 [System.IO.File]::WriteAllText($indexPath, $content, (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "cache-buster: v$oldVer -> v$newVer (apps.js + all .js/.css refs)" -ForegroundColor Green
@@ -90,18 +93,20 @@ Write-Host '--- git add / commit / push ---' -ForegroundColor Yellow
 & $gitExe push origin main
 if ($LASTEXITCODE -ne 0) { Write-Host 'FAIL: git push' -ForegroundColor Red; exit 1 }
 
-# ---------- 5. deploy dual domains ----------
+# ---------- 5. deploy triple domains ----------
 Write-Host '--- Cloudflare Pages deploy ---' -ForegroundColor Yellow
 & $wrangler pages deploy . --project-name=chovy --branch=main
 if ($LASTEXITCODE -ne 0) { Write-Host 'FAIL: chovy' -ForegroundColor Red; exit 1 }
 & $wrangler pages deploy . --project-name=ah0 --branch=main
 if ($LASTEXITCODE -ne 0) { Write-Host 'FAIL: ah0' -ForegroundColor Red; exit 1 }
+& $wrangler pages deploy . --project-name=zzamdh --branch=main
+if ($LASTEXITCODE -ne 0) { Write-Host 'FAIL: zzamdh (project may not exist yet — create in CF Dashboard)' -ForegroundColor Red; exit 1 }
 
 # ---------- 6. verify live ----------
 Write-Host '--- live verify ---' -ForegroundColor Yellow
 Start-Sleep -Seconds 3
 $ok = $true
-foreach ($host_ in @('https://chovy.cc.cd/', 'https://ah0.cc.cd/')) {
+foreach ($host_ in @('https://chovy.cc.cd/', 'https://ah0.cc.cd/', 'https://zzamdh.cc.cd/')) {
   try {
     $ProgressPreference = 'SilentlyContinue'
     $r = Invoke-WebRequest -Uri ($host_ + '?t=' + $stamp) -UseBasicParsing -TimeoutSec 30
