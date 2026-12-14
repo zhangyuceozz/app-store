@@ -75,8 +75,14 @@ foreach ($name in $refs) {
   $fpath = Join-Path $root $name
   if (-not (Test-Path $fpath)) { continue }
   $hash = (Get-Hash $fpath).Substring(0, 6)
-  # 匹配 ?v= 后面任意数字或 hash 值（旧的数字版本号 or 新的 hash）
-  $content = [regex]::Replace($content, [regex]::Escape($name) + '\?v=[a-f0-9]+', "$name?v=$hash")
+  # 安全做法：先找旧版本号，再用 String.Replace（避免 regex 替换串里 $ 被 regex 引擎吃）
+  $pattern = [regex]::Escape($name) + '\?v=[a-f0-9]+'
+  $m = [regex]::Match($content, $pattern)
+  if ($m.Success) {
+    $old = $m.Value
+    $new = "$name?v=$hash"
+    $content = $content.Replace($old, $new)
+  }
 }
 [System.IO.File]::WriteAllText($indexPath, $content, (New-Object System.Text.UTF8Encoding($false)))
 

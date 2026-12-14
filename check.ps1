@@ -24,7 +24,7 @@ Write-Host "      version: $ver" -ForegroundColor DarkGray
 $knownRefs = @('elastic-brand.js','glare-hover.js','profile-card.js','profile-card.css','favicon.ico')
 foreach ($name in $knownRefs) {
   $escaped = [regex]::Escape($name)
-  $ok = $c -match ($escaped + '\?v=\d+')
+  $ok = $c -match ($escaped + '\?v=[a-f0-9]+')
   Check "refs: $name?v=N" $ok
 }
 
