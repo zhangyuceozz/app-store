@@ -28,11 +28,20 @@ if (-not $env:CLOUDFLARE_API_TOKEN -and (Test-Path -LiteralPath $tokenFile -Path
   $env:CLOUDFLARE_API_TOKEN = (Get-Content -LiteralPath $tokenFile -Raw).Trim()
   Write-Host 'Token loaded from .cf-token' -ForegroundColor DarkGreen
 }
+if (-not $env:CLOUDFLARE_API_TOKEN) { throw 'CLOUDFLARE_API_TOKEN missing — put token in .cf-token file or env var' }
 
 $today = (Get-Date).ToString('yyyy-MM-dd')
-Write-Host '=== Chovy Store Deploy ===' -ForegroundColor Cyan
+Write-Host '=== Chovy Store Deploy (zzamdh only) ===' -ForegroundColor Cyan
 
-# --- 1. snapshot ---
+# ========== 1. 校验（必须过） ==========
+Write-Host '--- preflight check ---' -ForegroundColor Yellow
+$check = Join-Path $root 'check.ps1'
+if (Test-Path $check) {
+  & powershell -ExecutionPolicy Bypass -File $check -Root $root
+  if ($LASTEXITCODE -ne 0) { Write-Host 'PREFLIGHT FAILED - abort' -ForegroundColor Red; exit 1 }
+} else { Write-Host 'check.ps1 missing, skipping validation' -ForegroundColor DarkYellow }
+
+# ========== 2. 快照 ==========
 $backupRoot = 'E:\AI-Work\version-backups\site'
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $snapshot = Join-Path $backupRoot $stamp
@@ -45,52 +54,62 @@ Write-Host "snapshot: $snapshot" -ForegroundColor Green
 Get-ChildItem -LiteralPath $backupRoot -Directory | Sort-Object Name -Descending | Select-Object -Skip 12 |
   ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
 
-# --- 2. sanity check ---
-$appsContent = [System.IO.File]::ReadAllText((Join-Path $root 'apps.js'))
-$ids = [regex]::Matches($appsContent, 'id:\s*"([^"]+)"') | ForEach-Object { $_.Groups[1].Value }
-Write-Host "apps: $($ids.Count)" -ForegroundColor Yellow
-if ($ids.Count -lt 10) { throw 'apps.js empty' }
+# ========== 3. content-hash 版本号（文件 MD5 前 6 位） ==========
+# 核心思路：apps.js 内容没变 → hash 不变 → 版本号不变 → 浏览器继续命中本地缓存
+# 内容变了 → hash 变 → 版本号变 → 浏览器自动拉新
+function Get-Hash($path) {
+  $md5 = [System.Security.Cryptography.MD5]::Create()
+  $stream = [System.IO.File]::OpenRead($path)
+  try {
+    $bytes = $md5.ComputeHash($stream)
+    return ($bytes | ForEach-Object { $_.ToString('x2') }) -join ''
+  } finally { $stream.Dispose(); $md5.Dispose() }
+}
 
-# --- 3. bump cache-buster (hardcoded names, safe and simple) ---
 $indexPath = Join-Path $root 'index.html'
 $content = [System.IO.File]::ReadAllText($indexPath)
-$m = [regex]::Match($content, 'apps\.js\?v=(\d+)')
-if (-not $m.Success) { throw 'index.html missing apps.js?v=N' }
-$oldVer = [int]$m.Groups[1].Value
-$newVer = $oldVer + 1
-# hardcoded list of known external refs
+
+# 对每个已知外部资源算一次当前 hash
 $refs = @('apps.js','elastic-brand.js','glare-hover.js','profile-card.js','profile-card.css','favicon.ico')
 foreach ($name in $refs) {
-  $content = $content.Replace("$name?v=$oldVer", "$name?v=$newVer")
+  $fpath = Join-Path $root $name
+  if (-not (Test-Path $fpath)) { continue }
+  $hash = (Get-Hash $fpath).Substring(0, 6)
+  # 替换 index.html 里的 ?v=OLD → ?v=HASH
+  $content = [regex]::Replace($content, [regex]::Escape($name) + '\?v=[a-f0-9]{6}', "$name?v=$hash")
 }
 [System.IO.File]::WriteAllText($indexPath, $content, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "cache-buster: v$oldVer -> v$newVer" -ForegroundColor Green
 
-# --- 4. git ---
+# 显示当前版本
+$m = [regex]::Match($content, 'apps\.js\?v=([a-f0-9]{6})')
+$ver = if ($m.Success) { $m.Groups[1].Value } else { 'unknown' }
+Write-Host "content-hash version: $ver" -ForegroundColor Green
+
+# ========== 4. git ==========
 Write-Host '--- git add / commit / push ---' -ForegroundColor Yellow
 & $gitExe add -A | Out-Null
-& $gitExe commit -m "[$today] $Msg (v$newVer)" | Out-Null
-& $gitExe push origin main
-if ($LASTEXITCODE -ne 0) { Write-Host 'FAIL: git push' -ForegroundColor Red; exit 1 }
-
-# --- 5. deploy triple domains ---
-Write-Host '--- Cloudflare Pages deploy ---' -ForegroundColor Yellow
-foreach ($proj in @('chovy', 'ah0', 'zzamdh')) {
-  Write-Host "  -> $proj" -ForegroundColor DarkCyan
-  & $wrangler pages deploy . --project-name=$proj --branch=main
-  if ($LASTEXITCODE -ne 0) { Write-Host "FAIL: $proj" -ForegroundColor Red; exit 1 }
+$gitStatus = & $gitExe status --porcelain 2>$null
+if ($LASTEXITCODE -ne 0 -or -not $gitStatus) {
+  Write-Host 'Nothing changed, skip commit' -ForegroundColor DarkYellow
+} else {
+  & $gitExe commit -m "[$today] $Msg (v$ver)" | Out-Null
+  & $gitExe push origin main
+  if ($LASTEXITCODE -ne 0) { Write-Host 'FAIL: git push' -ForegroundColor Red; exit 1 }
 }
 
-# --- 6. verify ---
+# ========== 5. deploy zzamdh ==========
+Write-Host '--- Cloudflare Pages deploy (zzamdh only) ---' -ForegroundColor Yellow
+& $wrangler pages deploy . --project-name=zzamdh --branch=main
+if ($LASTEXITCODE -ne 0) { Write-Host 'FAIL: zzamdh' -ForegroundColor Red; exit 1 }
+
+# ========== 6. verify ==========
 Write-Host '--- live verify ---' -ForegroundColor Yellow
 Start-Sleep -Seconds 3
-foreach ($host_ in @('https://chovy.cc.cd/', 'https://ah0.cc.cd/', 'https://zzamdh.cc.cd/')) {
-  try {
-    $ProgressPreference = 'SilentlyContinue'
-    $r = Invoke-WebRequest -Uri ($host_ + '?t=' + $stamp) -UseBasicParsing -TimeoutSec 15
-    $liveVer = [regex]::Match($r.Content, 'apps\.js\?v=(\d+)').Groups[1].Value
-    if ($liveVer -eq "$newVer") { Write-Host "  $host_ v$liveVer OK" -ForegroundColor Green }
-    else { Write-Host "  $host_ v$liveVer (expect v$newVer)" -ForegroundColor DarkYellow }
-  } catch { Write-Host "  $host_ skip: $($_.Exception.Message)" -ForegroundColor DarkYellow }
-}
+$ProgressPreference = 'SilentlyContinue'
+try {
+  $r = Invoke-WebRequest -Uri ("https://zzamdh.cc.cd/?t=" + $stamp) -UseBasicParsing -TimeoutSec 15
+  $liveHash = [regex]::Match($r.Content, 'apps\.js\?v=([a-f0-9]{6})').Groups[1].Value
+  if ($liveHash -eq $ver) { Write-Host "  https://zzamdh.cc.cd/ v$ver OK" -ForegroundColor Green }
+  else { Write-Host "  https://zzamdh.cc.cd/ v$liveHash (expect v$ver)" -ForegroundColor DarkYellow }
+} catch { Write-Host "  skip: $($_.Exception.Message)" -ForegroundColor DarkYellow }
 Write-Host '=== Done! Ctrl+Shift+R ===' -ForegroundColor Green
