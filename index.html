@@ -502,6 +502,8 @@ html { scroll-behavior: smooth; }
     </div>
 
 <main class="wrap">
+  <!-- 每日推荐横幅（自动按日期换，无需人工维护） -->
+  <section class="spotlight" id="spotlight"></section>
   <aside class="side"><nav class="branched-menu" id="branched-menu" style="--bm-w:130px;--bm-row:42px;--bm-indent:32px;--bm-font:13px;--bm-ink:var(--ink);--bm-accent:var(--ink);--bm-line:var(--line,#3f3f46);"></nav></aside>
   <section id="list"></section>
 </main>
@@ -1068,8 +1070,7 @@ html { scroll-behavior: smooth; }
           );
         }).join("") + "</div>"
       : '<div class="nodl">当前平台暂不支持，试试切换 Windows / macOS。</div>';
-    var inst = (a.install && a.install.length) ? bulletSection("安装", a.install) : "";
-    var usage = (a.usage && a.usage.length) ? bulletSection("使用说明", a.usage) : "";
+    var usage = (a.usage && a.usage.length) ? bulletSection("使用方法", a.usage) : "";
     panel.innerHTML =
       '<button class="close" data-close aria-label="关闭">&times;</button>' +
       '<div class="head">' +
@@ -1078,9 +1079,8 @@ html { scroll-behavior: smooth; }
         '<div class="m-sub">' + esc(a.tagline || "") + " · " + esc(a.category) + "</div></div>" +
       "</div>" +
       (a.description ? '<p class="desc">' + esc(a.description) + "</p>" : "") +
-      '<div class="sec"><h4>下载</h4>' + dlBtns + "</div>" +
-      inst +
-      usage;
+      usage +
+      '<div class="sec"><h4>下载</h4>' + dlBtns + "</div>";
     panel.setAttribute("data-tc", "");  // modal 整张 panel 也跟手 + 光斑
     document.getElementById("modal").classList.add("open");
 
