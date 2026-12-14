@@ -67,27 +67,42 @@ function Get-Hash($path) {
 }
 
 $indexPath = Join-Path $root 'index.html'
-# 永远显式 UTF8 读/写，不让 PS5 按系统代码页（GBK）猜
 $utf8 = [System.Text.Encoding]::UTF8
 $utf8Bom = New-Object System.Text.UTF8Encoding($true)
 $content = [System.IO.File]::ReadAllText($indexPath, $utf8)
 
-# 对每个已知外部资源算一次当前 hash
+# 安全 hash 替换：不改有变更的情况，只确保版本号是当前 hash
+# 核心：替换后必须能重新匹配到 pattern，否则回滚
 $refs = @('apps.js','elastic-brand.js','glare-hover.js','profile-card.js','profile-card.css','favicon.ico')
+$changed = $false
 foreach ($name in $refs) {
   $fpath = Join-Path $root $name
   if (-not (Test-Path $fpath)) { continue }
   $hash = (Get-Hash $fpath).Substring(0, 6)
-  # 安全做法：先找旧版本号，再用 String.Replace（避免 regex 替换串里 $ 被 regex 引擎吃）
-  $pattern = [regex]::Escape($name) + '\?v=[a-f0-9]+'
+  $esc = [regex]::Escape($name)
+  $pattern = "$esc\?v=[a-f0-9]+"
   $m = [regex]::Match($content, $pattern)
-  if ($m.Success) {
-    $old = $m.Value
-    $new = "$name?v=$hash"
-    $content = $content.Replace($old, $new)
+  if (-not $m.Success) { continue } # index.html 里没有这个引用，跳过
+  $old = $m.Value
+  $new = "${name}?v=${hash}"
+  if ($old -eq $new) { continue } # 版本号已经是正确 hash，跳过
+  # 执行替换
+  $content = $content.Replace($old, $new)
+  # 验证替换后能重新匹配
+  $verify = [regex]::Match($content, $pattern)
+  if (-not $verify.Success) {
+    Write-Host "  WARN replace broke pattern for $name, skipping" -ForegroundColor DarkYellow
+    $content = $content.Replace($new, $old) # 回滚
+    continue
   }
+  $changed = $true
 }
-[System.IO.File]::WriteAllText($indexPath, $content, $utf8Bom)
+
+# 写回
+if ($changed) {
+  [System.IO.File]::WriteAllText($indexPath, $content, $utf8Bom)
+  Write-Host "content-hash updated" -ForegroundColor Green
+}
 
 # 显示当前版本
 $m = [regex]::Match($content, 'apps\.js\?v=([a-f0-9]{6})')
