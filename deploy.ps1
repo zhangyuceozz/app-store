@@ -67,7 +67,10 @@ function Get-Hash($path) {
 }
 
 $indexPath = Join-Path $root 'index.html'
-$content = [System.IO.File]::ReadAllText($indexPath)
+# 永远显式 UTF8 读/写，不让 PS5 按系统代码页（GBK）猜
+$utf8 = [System.Text.Encoding]::UTF8
+$utf8Bom = New-Object System.Text.UTF8Encoding($true)
+$content = [System.IO.File]::ReadAllText($indexPath, $utf8)
 
 # 对每个已知外部资源算一次当前 hash
 $refs = @('apps.js','elastic-brand.js','glare-hover.js','profile-card.js','profile-card.css','favicon.ico')
@@ -84,7 +87,7 @@ foreach ($name in $refs) {
     $content = $content.Replace($old, $new)
   }
 }
-[System.IO.File]::WriteAllText($indexPath, $content, (New-Object System.Text.UTF8Encoding($false)))
+[System.IO.File]::WriteAllText($indexPath, $content, $utf8Bom)
 
 # 显示当前版本
 $m = [regex]::Match($content, 'apps\.js\?v=([a-f0-9]{6})')

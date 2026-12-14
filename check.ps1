@@ -15,8 +15,8 @@ Check "index.html exists" (Test-Path $idx)
 Check "apps.js exists" (Test-Path $apps)
 Check "_worker.js exists" (Test-Path $worker)
 
-$c = [System.IO.File]::ReadAllText($idx)
-$m = [regex]::Match($c, 'apps\.js\?v=(\d+)')
+$c = [System.IO.File]::ReadAllText($idx, [System.Text.Encoding]::UTF8)
+$m = [regex]::Match($c, 'apps\.js\?v=([a-f0-9]+)')
 Check "apps.js?v=N present in index.html" $m.Success
 $ver = if ($m.Success) { $m.Groups[1].Value } else { 'N/A' }
 Write-Host "      version: $ver" -ForegroundColor DarkGray
@@ -28,11 +28,11 @@ foreach ($name in $knownRefs) {
   Check "refs: $name?v=N" $ok
 }
 
-$ac = [System.IO.File]::ReadAllText($apps)
+$ac = [System.IO.File]::ReadAllText($apps, [System.Text.Encoding]::UTF8)
 $ids = [regex]::Matches($ac, 'id:\s*"([^"]+)"')
 Check "apps.js id count >= 10" ($ids.Count -ge 10) "found $($ids.Count)"
 
-$wc = [System.IO.File]::ReadAllText($worker)
+$wc = [System.IO.File]::ReadAllText($worker, [System.Text.Encoding]::UTF8)
 $entryCount = ([regex]::Matches($wc, '"[^"\s]+\.(exe|msi|dmg|zip|tar\.gz|apk|js|AppImage|epub|pdf|html|apkg)"\s*:')).Count
 Check "_worker.js MAP entries > 0" ($entryCount -gt 0) "found $entryCount"
 
