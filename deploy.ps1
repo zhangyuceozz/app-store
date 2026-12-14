@@ -121,19 +121,24 @@ if ($LASTEXITCODE -ne 0 -or -not $gitStatus) {
   if ($LASTEXITCODE -ne 0) { Write-Host 'FAIL: git push' -ForegroundColor Red; exit 1 }
 }
 
-# ========== 5. deploy zzamdh ==========
-Write-Host '--- Cloudflare Pages deploy (zzamdh only) ---' -ForegroundColor Yellow
-& $wrangler pages deploy . --project-name=zzamdh --branch=main
-if ($LASTEXITCODE -ne 0) { Write-Host 'FAIL: zzamdh' -ForegroundColor Red; exit 1 }
+# ========== 5. deploy all 3 projects (zzamdh primary, chovy + ah0 backup) ==========
+Write-Host '--- Cloudflare Pages deploy (zzamdh + chovy + ah0) ---' -ForegroundColor Yellow
+foreach ($proj in @('zzamdh', 'chovy', 'ah0')) {
+  Write-Host "  -> $proj" -ForegroundColor DarkCyan
+  & $wrangler pages deploy . --project-name=$proj --branch=main
+  if ($LASTEXITCODE -ne 0) { Write-Host "FAIL: $proj" -ForegroundColor Red; exit 1 }
+}
 
 # ========== 6. verify ==========
 Write-Host '--- live verify ---' -ForegroundColor Yellow
 Start-Sleep -Seconds 3
 $ProgressPreference = 'SilentlyContinue'
-try {
-  $r = Invoke-WebRequest -Uri ("https://zzamdh.cc.cd/?t=" + $stamp) -UseBasicParsing -TimeoutSec 15
-  $liveHash = [regex]::Match($r.Content, 'apps\.js\?v=([a-f0-9]{6})').Groups[1].Value
-  if ($liveHash -eq $ver) { Write-Host "  https://zzamdh.cc.cd/ v$ver OK" -ForegroundColor Green }
-  else { Write-Host "  https://zzamdh.cc.cd/ v$liveHash (expect v$ver)" -ForegroundColor DarkYellow }
-} catch { Write-Host "  skip: $($_.Exception.Message)" -ForegroundColor DarkYellow }
+foreach ($host_ in @('https://zzamdh.cc.cd/', 'https://chovy.cc.cd/', 'https://ah0.cc.cd/')) {
+  try {
+    $r = Invoke-WebRequest -Uri ($host_ + '?t=' + $stamp) -UseBasicParsing -TimeoutSec 15
+    $liveHash = [regex]::Match($r.Content, 'apps\.js\?v=([a-f0-9]+)').Groups[1].Value
+    if ($liveHash -eq $ver) { Write-Host "  $host_ v$ver OK" -ForegroundColor Green }
+    else { Write-Host "  $host_ v$liveHash (expect v$ver)" -ForegroundColor DarkYellow }
+  } catch { Write-Host "  $host_ skip: $($_.Exception.Message)" -ForegroundColor DarkYellow }
+}
 Write-Host '=== Done! Ctrl+Shift+R ===' -ForegroundColor Green
