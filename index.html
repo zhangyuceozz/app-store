@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://ah0.cc.cd" crossorigin>
 <!-- 外部脚本：apps.js 必须在 head 同步执行（给 window 挂数据）；其余三个放到 head 加 defer：让浏览器尽早下载但不阻塞 DOM 构建 -->
 <link rel="preload" as="image" href="brand-logo.png" fetchpriority="high">
-<script src="elastic-brand.js?v=1" defer></script>
-<script src="glare-hover.js?v=1" defer></script>
-<script src="profile-card.js?v=1" defer></script>
+<script src="elastic-brand.js?v=295" defer></script>
+<script src="glare-hover.js?v=295" defer></script>
+<script src="profile-card.js?v=295" defer></script>
 <meta name="description" content="免费的小工具，支持 Windows 与 macOS。">
 <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
@@ -29,7 +29,7 @@
 <meta name="twitter:image" content="https://chovy.cc.cd/brand-logo.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Chovy Store","alternateName":"应用商店","url":"https://chovy.cc.cd/","description":"免费的小工具，支持 Windows 与 macOS。"}</script>
 <link rel="icon" href="favicon.ico?v=248">
-<link rel="stylesheet" href="profile-card.css?v=1">
+<link rel="stylesheet" href="profile-card.css?v=295">
 <link rel="preconnect" href="https://chovy.cc.cd" crossorigin>
 <link rel="dns-prefetch" href="https://chovy.cc.cd">
 <script>(function () {
@@ -535,7 +535,7 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 
-<script src="apps.js?v=294"></script>
+<script src="apps.js?v=295"></script>
 <script>(function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -1186,12 +1186,11 @@ html { scroll-behavior: smooth; }
       if (card.classList.contains("dl-btn")) { card._tcBound = false; return; }
       if (card.classList.contains("panel")) AMP = 4;
       var tx = 0, ty = 0, cx = 0, cy = 0, scale = 1, tscale = 1, raf = 0, inside = false;
-      var wz = 1, wzT = 1, wzK = 0.22;  // wheel zoom: 1.0~2.0，插值 k=0.22 → ~240ms 到目标
 
       function paint() {
         card.style.transform =
           "translate3d(0,0,0) rotateX(" + (-cy * AMP).toFixed(2) + "deg) rotateY(" + (cx * AMP).toFixed(2) +
-          "deg) scale(" + (scale * wz).toFixed(4) + ")";
+          "deg) scale(" + scale.toFixed(4) + ")";
       }
 
       function tick() {
@@ -1199,13 +1198,11 @@ html { scroll-behavior: smooth; }
         cx += (tx - cx) * k;
         cy += (ty - cy) * k;
         scale += (tscale - scale) * k;
-        wz += (wzT - wz) * wzK;
         paint();
         var moving =
           Math.abs(tx - cx) > 0.0015 ||
           Math.abs(ty - cy) > 0.0015 ||
-          Math.abs(tscale - scale) > 0.0008 ||
-          Math.abs(wzT - wz) > 0.0008;
+          Math.abs(tscale - scale) > 0.0008;
         if (moving) {
           raf = requestAnimationFrame(tick);
         } else {
@@ -1242,8 +1239,7 @@ html { scroll-behavior: smooth; }
         tx = 0;
         ty = 0;
         tscale = 1;
-        wzT = 1;
-        card.style.zIndex = "";  // 离开后取消放大态的层级
+        card.style.zIndex = "";
         wake();
       }
 
@@ -1264,15 +1260,25 @@ html { scroll-behavior: smooth; }
 
     function refresh() {
       var els = document.querySelectorAll("[data-tc]");
-      console.log("[TC refresh] finding [data-tc]", els.length, "elements");
       els.forEach(bindOne);
-      console.log("[TC refresh] done, bound:", Array.from(els).filter(function(e){return e._tcBound}).length);
     }
-    console.log("[TC] IIFE STARTING...");
     refresh();
-    var obs = new MutationObserver(refresh);
+    var obs = new MutationObserver(function (mutations) {
+      // 只处理新增节点，避免每次 subtree 变化都全量重查
+      for (var i = 0; i < mutations.length; i++) {
+        var nodes = mutations[i].addedNodes;
+        for (var j = 0; j < nodes.length; j++) {
+          var node = nodes[j];
+          if (node.nodeType !== 1) continue;
+          if (node.matches && node.matches("[data-tc]")) bindOne(node);
+          if (node.querySelectorAll) {
+            var inner = node.querySelectorAll("[data-tc]");
+            inner.forEach(bindOne);
+          }
+        }
+      }
+    });
     obs.observe(document.body, { childList: true, subtree: true });
-    console.log("[TC] bound:", document.querySelectorAll("[data-tc]").length);
 
     window.__tcBind = bindOne;
     window.__tcRefresh = refresh;
@@ -1863,34 +1869,37 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // 依赖：glare-hover.js (defer) 必须先于本脚本执行 → DOMContentLoaded 保证
   document.addEventListener("DOMContentLoaded", function () {
   var SEL = ".c-icon, .modal .head img, .modal .head .avatar, .brand-logo-wrap";
-  var queued = false;
-  function run() {
-    queued = false;
-    var els = document.querySelectorAll(SEL);
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el.__ghRoot || el.closest(".glare-hover")) continue;
-      window.GlareHover.wrap(el, {
-        mode: "hover",
-        variant: "streak",
-        glareColor: "#ffffff",
-        glareOpacity: 0.5,
-        glareSize: 30,
-        softness: 0.6,
-        glareAngle: -45,
-        blendMode: "screen",
-        rimGlint: true,
-        transitionDuration: 650
-      });
+  function wrapOne(el) {
+    if (!el || el.__ghRoot || el.closest(".glare-hover")) return;
+    window.GlareHover.wrap(el, {
+      mode: "hover",
+      variant: "streak",
+      glareColor: "#ffffff",
+      glareOpacity: 0.5,
+      glareSize: 30,
+      softness: 0.6,
+      glareAngle: -45,
+      blendMode: "screen",
+      rimGlint: true,
+      transitionDuration: 650
+    });
+  }
+  function runScope(root) {
+    if (!root) return;
+    if (root.nodeType !== 1) return;
+    if (root.matches && root.matches(SEL)) wrapOne(root);
+    if (root.querySelectorAll) {
+      var inner = root.querySelectorAll(SEL);
+      for (var i = 0; i < inner.length; i++) wrapOne(inner[i]);
     }
   }
-  function queue() {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(run);
-  }
-  queue();
-  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+  document.querySelectorAll(SEL).forEach(wrapOne);
+  new MutationObserver(function (mutations) {
+    for (var i = 0; i < mutations.length; i++) {
+      var nodes = mutations[i].addedNodes;
+      for (var j = 0; j < nodes.length; j++) runScope(nodes[j]);
+    }
+  }).observe(document.body, { childList: true, subtree: true });
   });
 })();</script>
 <script>(function () {

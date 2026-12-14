@@ -71,8 +71,17 @@ if (-not $m.Success) { throw 'cache-buster pattern apps.js?v=N missing in index.
 $oldVer = [int]$m.Groups[1].Value
 $newVer = $oldVer + 1
 $content = $content.Replace("apps.js?v=$oldVer", "apps.js?v=$newVer")
+# 同时 bump 所有其他外部 JS/CSS 的 ?v= 版本，保证改了 profile-card.js / glare-hover.js 等不会被旧缓存拦住
+# 先收集所有 `<script src="xxx.js?v=N">` 和 `<link href="xxx.css?v=N">` 的匹配
+$bumpRegex = '(?<=[/.])(\w+(?:-\w+)*)\.(js|css)\?v=(\d+)'
+$matches2 = [regex]::Matches($content, $bumpRegex)
+foreach ($m2 in $matches2) {
+  $old = $m2.Value
+  $new = "$($m2.Groups[1].Value).$($m2.Groups[2].Value)?v=$newVer"
+  $content = $content.Replace($old, $new)
+}
 [System.IO.File]::WriteAllText($indexPath, $content, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "cache-buster: v$oldVer -> v$newVer" -ForegroundColor Green
+Write-Host "cache-buster: v$oldVer -> v$newVer (apps.js + all .js/.css refs)" -ForegroundColor Green
 
 # ---------- 4. git ----------
 Write-Host '--- git add / commit / push ---' -ForegroundColor Yellow

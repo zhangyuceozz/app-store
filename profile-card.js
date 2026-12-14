@@ -177,14 +177,25 @@
     }
   }
 
-  function refresh() {
+  function refresh(root) {
     // 下载条 + modal 整张 panel 都有 ProfileCard 特效
-    const nodes = document.querySelectorAll(".dl-btn, .modal .panel");
+    const scope = root || document;
+    const nodes = scope.querySelectorAll(".dl-btn, .modal .panel");
     for (let i = 0; i < nodes.length; i++) {
       if (!nodes[i].__pcBound) attach(nodes[i]);
     }
   }
 
   refresh();
-  new MutationObserver(refresh).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(mutations => {
+    // 只处理新增节点，避免每次 subtree 变化都全量重查 35+ 次
+    for (const m of mutations) {
+      for (const node of m.addedNodes) {
+        if (node.nodeType !== 1) continue;
+        const el = /** @type {Element} */ (node);
+        if (el.matches && el.matches(".dl-btn, .modal .panel")) refresh(el);
+        if (el.querySelectorAll) refresh(el);
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
 })();
