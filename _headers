@@ -1,3 +1,11 @@
+# 全局安全响应头（所有路径）
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+
 # HTML — content-hash 版本号机制：deploy 时 apps.js?v=hash 变 → 浏览器自然拉新
 # 所以 index.html 不需要 max-age=0，可以安全缓存 1 小时
 /index.html
