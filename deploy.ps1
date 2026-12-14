@@ -75,8 +75,8 @@ foreach ($name in $refs) {
   $fpath = Join-Path $root $name
   if (-not (Test-Path $fpath)) { continue }
   $hash = (Get-Hash $fpath).Substring(0, 6)
-  # 替换 index.html 里的 ?v=OLD → ?v=HASH
-  $content = [regex]::Replace($content, [regex]::Escape($name) + '\?v=[a-f0-9]{6}', "$name?v=$hash")
+  # 匹配 ?v= 后面任意数字或 hash 值（旧的数字版本号 or 新的 hash）
+  $content = [regex]::Replace($content, [regex]::Escape($name) + '\?v=[a-f0-9]+', "$name?v=$hash")
 }
 [System.IO.File]::WriteAllText($indexPath, $content, (New-Object System.Text.UTF8Encoding($false)))
 
