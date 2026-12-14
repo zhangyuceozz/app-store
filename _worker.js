@@ -167,7 +167,7 @@ async function fetchUpstream(upstreamPath) {
   // 每个 fetch 永远 resolve（返回 {ok, resp, err}），绝不 throw
   const raceOne = (url) =>
     fetch(url, {
-      cf: { cacheEverything: true, cacheTtl: 86400 },
+      cf: { cacheEverything: true, cacheTtl: 172800 },
       headers: { "User-Agent": "ChovyStore/1.0" },
       redirect: "follow",
     }).then((resp) => {
