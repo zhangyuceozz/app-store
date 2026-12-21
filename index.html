@@ -619,13 +619,13 @@ html { scroll-behavior: smooth; }
 .bm-item:active { transform: translateX(2px); }
 /* 页面切换：整块内容由模糊逐渐变清晰浮现（替代原有的加载小球与卡片逐张淡入） */
 @keyframes blurReveal {
-  0% { opacity: 0; filter: blur(16px); }
-  55% { opacity: 1; }
+  0% { opacity: 0; filter: blur(10px); }
+  60% { opacity: 1; }
   100% { opacity: 1; filter: blur(0px); }
 }
 #list.blur-reveal,
 header.blur-reveal,
-main.wrap.blur-reveal { animation: blurReveal .58s cubic-bezier(.22,1,.36,1) both; }
+main.wrap.blur-reveal { animation: blurReveal .42s cubic-bezier(.22,1,.36,1) both; will-change: opacity, filter; }
 @media (prefers-reduced-motion: reduce) {
   #list.blur-reveal, header.blur-reveal, main.wrap.blur-reveal { animation: none; }
 }
@@ -1547,12 +1547,9 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
   var listEl = document.getElementById("list");
   var qEl = document.getElementById("q");
 
-  var PAGE_SIZE = 8;
-  var pageIndex = 0;
   // 上架公告关闭状态（换一期公告时改这里的日期后缀即可重新展示）
   var UP_NOTICE_KEY = "up-notice-20261220";
   var fullList = [];
-  var __loadingMore = false;
 
   var qLabel = document.getElementById("q-label");
   var ph = "搜索应用…";
@@ -1869,34 +1866,6 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
     return hay.indexOf(query) !== -1;
   }
 
-  var __scrollTimer = null;
-  var __renderSeq = 0; // 每次 renderList 递增，用来作废之前排队的加载
-  var __loadTimer = null;
-  function checkScroll() {
-    clearTimeout(__scrollTimer);
-    __scrollTimer = setTimeout(function () {
-      // 进入页还没点「进入」时不要后台预载后续批次，进入后再按可视区逐批加载
-      var splash = document.getElementById("preloader");
-      if (splash && !splash.classList.contains("hide")) return;
-      var sentinel = document.getElementById("scroll-sentinel");
-      if (sentinel && !__loadingMore && sentinel.style.display !== "none") {
-        var r = sentinel.getBoundingClientRect();
-        if (r.top < window.innerHeight + 500 && r.bottom > 0) {
-          __loadingMore = true;
-          var seq = __renderSeq;
-          setTimeout(function () {
-            __loadingMore = false;
-            if (seq !== __renderSeq) return;
-            if (!document.getElementById("card-grid")) return;
-            loadMore(false);
-          }, 0);
-        }
-      }
-    }, 60);
-  }
-  window.addEventListener("scroll", checkScroll, { passive: true });
-  setInterval(checkScroll, 1500);
-
   // 页面切换 / 进入主站：画面从模糊逐渐变清晰浮现
   function playBlurReveal(el) {
     if (!el) return;
@@ -1904,6 +1873,12 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
     el.classList.remove("blur-reveal");
     void el.offsetWidth;
     el.classList.add("blur-reveal");
+    if (!el.__blurBound) {
+      el.__blurBound = true;
+      el.addEventListener("animationend", function (e) {
+        if (e.target === el) el.classList.remove("blur-reveal");
+      });
+    }
   }
 
   function renderList() {
@@ -1912,12 +1887,7 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
       return (b.date || "0000-00-00").localeCompare(a.date || "0000-00-00");
     });
     fullList = list;
-    pageIndex = 0;
-
-    // 立即渲染，用模糊 → 清晰浮现过渡代替原来的加载小球动画
-    ++__renderSeq;
-    clearTimeout(__loadTimer);
-    loadMore(true);
+    loadMore();
     playBlurReveal(listEl);
   }
 
@@ -1927,73 +1897,50 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
     playBlurReveal(document.querySelector("main.wrap"));
   };
 
-  function loadMore(reset) {
-    if (reset) {
-      pageIndex = 0; // 重置型加载永远从第一页开始，防止沿用旧页码造成跳页
-      var html = "";
-      if (active === "最近上架" && !query) {
-        html = '<div class="group-title">最近上架</div>';
-        try {
-          if (localStorage.getItem(UP_NOTICE_KEY) !== "1") {
-            html +=
-              '<div class="up-notice" id="up-notice">' +
-                '<span class="up-tag">上新公告</span>' +
-                '<span class="up-text">新上架：' +
-                  '<button type="button" class="up-app" data-up-app="localsend">LocalSend</button>、' +
-                  '<button type="button" class="up-app" data-up-app="umi-ocr">Umi-OCR</button>、' +
-                  '<button type="button" class="up-app" data-up-app="koodo-reader">Koodo Reader</button>、' +
-                  '<button type="button" class="up-app" data-up-app="flow-launcher">Flow Launcher</button>' +
-                  "，点击名称查看详情与下载。" +
-                "</span>" +
-                '<button class="up-close" type="button" aria-label="关闭公告">&times;</button>' +
-              "</div>";
-          }
-        } catch (e) {}
-      } else {
-        html = "";
-      }
-      html += '<div class="grid" id="card-grid"></div>';
-      html += '<div class="sentinel" id="scroll-sentinel"></div>';
-      listEl.innerHTML = html;
-      var upNotice = document.getElementById("up-notice");
-      if (upNotice) {
-        upNotice.addEventListener("click", function (ev) {
-          var appBtn = ev.target.closest("[data-up-app]");
-          if (appBtn) { openApp(appBtn.getAttribute("data-up-app")); return; }
-          if (ev.target.closest(".up-close")) {
-            upNotice.remove();
-            try { localStorage.setItem(UP_NOTICE_KEY, "1"); } catch (e) {}
-          }
-        });
-      }
+  // 一次性渲染当前分类 / 搜索的全部卡片（移除分页，避免卡片分批突然冒出）
+  function loadMore() {
+    var html = "";
+    if (active === "最近上架" && !query) {
+      html = '<div class="group-title">最近上架</div>';
+      try {
+        if (localStorage.getItem(UP_NOTICE_KEY) !== "1") {
+          html +=
+            '<div class="up-notice" id="up-notice">' +
+              '<span class="up-tag">上新公告</span>' +
+              '<span class="up-text">新上架：' +
+                '<button type="button" class="up-app" data-up-app="localsend">LocalSend</button>、' +
+                '<button type="button" class="up-app" data-up-app="umi-ocr">Umi-OCR</button>' +
+                '<button type="button" class="up-app" data-up-app="koodo-reader">Koodo Reader</button>' +
+                '<button type="button" class="up-app" data-up-app="flow-launcher">Flow Launcher</button>' +
+                "，点击名称查看详情与下载。" +
+              "</span>" +
+              '<button class="up-close" type="button" aria-label="关闭公告">&times;</button>' +
+            "</div>";
+        }
+      } catch (e) {}
     }
-    var grid = document.getElementById("card-grid");
-    if (!grid) return; // 列表正处于 loader / 空状态占位时安全退出
-    var start = pageIndex * PAGE_SIZE;
-    var end = Math.min(start + PAGE_SIZE, fullList.length);
-    var batch = fullList.slice(start, end);
-    if (reset && !batch.length) {
+    if (!fullList.length) {
       listEl.innerHTML = '<div class="empty">' +
         (query ? "没找到相关的应用" : "这个分类下还没有应用") +
         '<div class="hint">' + (query ? "换个关键词试试" : "看看其他分类") + "</div></div>";
       return;
     }
-    if (!reset && !batch.length) {
-      return;
+    var cardsHtml = "";
+    for (var i = 0; i < fullList.length; i++) cardsHtml += cardHtml(fullList[i], i);
+    html += '<div class="grid" id="card-grid">' + cardsHtml + "</div>";
+    listEl.innerHTML = html;
+    var upNotice = document.getElementById("up-notice");
+    if (upNotice) {
+      upNotice.addEventListener("click", function (ev) {
+        var appBtn = ev.target.closest("[data-up-app]");
+        if (appBtn) { openApp(appBtn.getAttribute("data-up-app")); return; }
+        if (ev.target.closest(".up-close")) {
+          upNotice.remove();
+          try { localStorage.setItem(UP_NOTICE_KEY, "1"); } catch (e) {}
+        }
+      });
     }
-    batch.forEach(function (a, i) { grid.insertAdjacentHTML("beforeend", cardHtml(a, i)); });
     applyStats();
-    pageIndex++;
-
-    if (!reset) checkScroll();
-
-    var sentinel = document.getElementById("scroll-sentinel");
-    if (end >= fullList.length) {
-      if (sentinel) sentinel.style.display = "none";
-      return;
-    }
-
-    if (!reset) checkScroll();
   }
 
   var qTimer = null;
