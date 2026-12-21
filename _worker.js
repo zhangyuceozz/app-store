@@ -150,6 +150,15 @@ const MAP = {
   "GitHalo-0.9.19-macos-arm64.dmg": "/chobitsX/githalo/releases/download/v0.9.19/GitHalo-0.9.19-macos-arm64.dmg",
   "GitHalo-0.9.19-macos-x86_64.dmg": "/chobitsX/githalo/releases/download/v0.9.19/GitHalo-0.9.19-macos-x86_64.dmg",
   "GitHalo-0.9.19-windows-x86_64-setup.exe": "/chobitsX/githalo/releases/download/v0.9.19/GitHalo-0.9.19-windows-x86_64-setup.exe",
+  // TailRemote v2.3.2（LewisOrton，0.5MB 超轻远程桌面，P2P WebRTC）
+  "TailRemote-2.3.2-windows-x64-setup.exe": "/LewisOrton/tailremote/releases/download/v2.3.2/TailRemote-2.3.2-windows-x64-setup.exe",
+  "TailRemote-arm64.dmg": "/LewisOrton/tailremote/releases/download/v2.3.2/TailRemote-arm64.dmg",
+  "tailremote-x86_64.pkg.tar.zst": "/LewisOrton/tailremote/releases/download/v2.3.2/tailremote-x86_64.pkg.tar.zst",
+  // RSCode v1.151.0.4（rokartur，Rust 重写 VS Code，8k Stars）
+  "RSCodeUserSetup-x64-1.151.0.4.exe": "/rokartur/rscode/releases/download/v1.151.0.4/RSCodeUserSetup-x64-1.151.0.4.exe",
+  "RSCode-1.151.0.4-darwin-arm64.dmg": "/rokartur/rscode/releases/download/v1.151.0.4/RSCode-1.151.0.4-darwin-arm64.dmg",
+  "RSCode-1.151.0.4-darwin-x64.dmg": "/rokartur/rscode/releases/download/v1.151.0.4/RSCode-1.151.0.4-darwin-x64.dmg",
+  "RSCode-1.151.0.4-linux-x64.AppImage": "/rokartur/rscode/releases/download/v1.151.0.4/RSCode-1.151.0.4-linux-x64.AppImage",
 };
 
 async function fetchUpstream(upstreamPath) {
