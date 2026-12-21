@@ -758,10 +758,18 @@ async function recordDownloadKV(env, id) {
 
 // ============ 反馈内容自动过滤：拦截广告引流、脏话辱骂、乱码刷屏等非正常反馈 ============
 const FB_SPAM_RE = /(https?:\/\/|www\.|\.(?:com|cn|net|org|top|xyz|cc|vip|icu|club|shop)(?:\/|\b)|加(?:我|下)?(?:微信|微|vx|v信|qq|扣扣)|微信号|公众号|telegram|t\.me|刷单|兼职|日赚|返利|博彩|赌博|彩票|棋牌|色情|约炮|裸聊|成人(?:视频|网站)|外挂|破解版|代刷|引流|低价出|优惠券|seo)/i;
-const FB_PROFANITY_RE = /(傻逼|傻b|煞笔|沙比|脑残|智障|操你|草泥马|尼玛|他妈的|去死|fuck|shit|bitch|asshole)/i;
+const FB_PROFANITY_RE = /(傻逼|傻b|煞笔|沙比|脑残|智障|操你|草泥马|尼玛|他妈的|去死|fuck|shit|bitch|asshole|(?:^|[^a-z])sb(?:[^a-z]|$))/i;
+
+// 文本归一化：去掉零宽字符，全角转半角，避免用特殊字符绕过校验
+function normalizeFeedback(raw) {
+  return String(raw || "")
+    .replace(/[\u200B-\u200D\uFEFF\u00AD]/g, "")
+    .replace(/[\uFF01-\uFF5E]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+    .trim();
+}
 
 function isNormalFeedback(raw) {
-  const s = String(raw || "").trim();
+  const s = normalizeFeedback(raw);
   if (!s) return false;
   let meaningful = "";
   try {
@@ -772,9 +780,9 @@ function isNormalFeedback(raw) {
   // 至少要有 2 个有意义的字符，且不能是纯数字 / 纯符号
   if (meaningful.length < 2) return false;
   if (!/[\u4e00-\u9fffA-Za-z]/.test(meaningful)) return false;
-  // 广告引流 / 网址 / 违禁词 / 脏话
-  if (FB_SPAM_RE.test(s) || FB_PROFANITY_RE.test(s)) return false;
   const compact = s.replace(/\s+/g, "");
+  // 广告引流 / 网址 / 违禁词 / 脏话
+  if (FB_SPAM_RE.test(s) || FB_PROFANITY_RE.test(compact)) return false;
   // 单字符刷屏（aaaaaaaa / 11111111 / ！！！！！！！）
   if (/(.)\1{7,}/u.test(compact)) return false;
   // 短片段重复刷屏（测试测试测试测试 / asdasdasd）
@@ -784,6 +792,16 @@ function isNormalFeedback(raw) {
   if (chars.length >= 8 && new Set(chars).size / chars.length < 0.2) return false;
   // 常见键盘乱码连串
   if (/(?:asdf|sdfg|dfgh|fghj|qwer|wert|erty|rtyu|zxcv|xcvb|cvbn|hjkl|uiop)/i.test(s)) return false;
+  // 连续 6 个以上英文字母且完全没有元音，基本是乱码
+  const latinRuns = s.match(/[A-Za-z]{6,}/g) || [];
+  for (let i = 0; i < latinRuns.length; i++) {
+    if (!/[aeiouAEIOU]/.test(latinRuns[i])) return false;
+  }
+  // 连续 8 个以上字母且出现 5 个以上连续辅音，基本是乱按键盘
+  const wordRuns = s.match(/[A-Za-z]{8,}/g) || [];
+  for (let j = 0; j < wordRuns.length; j++) {
+    if (/[bcdfghjklmnpqrstvwxyz]{5,}/i.test(wordRuns[j])) return false;
+  }
   return true;
 }
 
@@ -804,20 +822,20 @@ async function handleFeedback(request, env) {
   // 蜜罐字段：机器人填了就直接假装成功，不落库
   if (body.hp) return jsonResp({ ok: true });
 
-  const message = String(body.message || "").trim();
+  const message = normalizeFeedback(body.message);
   const contact = String(body.contact || "").trim();
   if (!message) return jsonResp({ ok: false, error: "请先填写反馈内容" }, 400);
   if (message.length > 2000) return jsonResp({ ok: false, error: "反馈内容过长（最多 2000 字）" }, 400);
   if (contact.length > 200) return jsonResp({ ok: false, error: "联系方式过长" }, 400);
   // 自动过滤不是正常反馈的内容（垃圾广告 / 乱码 / 刷屏 / 脏话）
-  if (!isNormalFeedback(message)) return jsonResp({ ok: false, error: "内容未通过自动校验，请填写具体的建议或遇到的问题" }, 400);
+  if (!isNormalFeedback(message)) return jsonResp({ ok: false, error: "内容未通过自动校验，请填写真实、具体的建议或遇到的问题" }, 400);
 
   const ip = request.headers.get("CF-Connecting-IP") || "";
   if (ip) {
     const rlKey = "fb_rl:" + (await sha16(ip));
     const hit = await kv.get(rlKey);
-    if (hit) return jsonResp({ ok: false, error: "提交太频繁，请稍后再试" }, 429);
-    await kv.put(rlKey, "1", { expirationTtl: 60 });
+    if (hit) return jsonResp({ ok: false, error: "提交太快啦，请稍等几秒再试" }, 429);
+    await kv.put(rlKey, "1", { expirationTtl: 10 });
   }
 
   // 记录反馈人的大概地区（复用 /api/ip 的多源定位与 KV 缓存）
