@@ -178,9 +178,9 @@
   }
 
   function refresh(root) {
-    // 下载条 + modal 整张 panel 都有 ProfileCard 特效
+    // 仅下载按钮保留 ProfileCard 炫彩特效；modal 面板保持纯平面
     const scope = root || document;
-    const nodes = scope.querySelectorAll(".dl-btn, .modal .panel");
+    const nodes = scope.querySelectorAll(".dl-btn");
     for (let i = 0; i < nodes.length; i++) {
       if (!nodes[i].__pcBound) attach(nodes[i]);
     }
@@ -193,7 +193,7 @@
       for (const node of m.addedNodes) {
         if (node.nodeType !== 1) continue;
         const el = /** @type {Element} */ (node);
-        if (el.matches && el.matches(".dl-btn, .modal .panel")) refresh(el);
+        if (el.matches && el.matches(".dl-btn")) refresh(el);
         if (el.querySelectorAll) refresh(el);
       }
     }

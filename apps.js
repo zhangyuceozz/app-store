@@ -16,10 +16,10 @@
 
 // 商店信息
 window.SITE = {
-  name: "zzamdh",              // 商店名字（改这里）
+  name: "应用商店",              // 商店名字（改这里）
   tagline: "免费的小工具",       // 商店一句话简介（改这里）
   subtitle: "精选实用软件 · 一键下载安装",  // 副标题（新加的）
-  accent: "#f5491f",             // 主题色 / 强调色（改这里换整个商店的颜色，比如蓝色 #2563eb）
+  accent: "",                    // 黑白配色：强调色跟随主题文字色，由 CSS 变量控制
 };
 
 // ============================================================
@@ -102,7 +102,7 @@ window.APPS = [
     date: "2026-11-01",
     tagline: "可控的 AI 创作：2D/3D 合成、视频生成",
     description: "ArtCraft 是 storytold（Brandon Thomas）的开源 AI 创作桌面应用——给艺术家「控制感」而不只是文字提示。桌面端 macOS/Windows，也有浏览器版 app.getartcraft.com。内置 Seedance 2.5、GPT Image 2、Sora 2 Pro、Kling 3.0 Pro、Flux Pro 等主流模型。特色功能：Image to Location（把虚拟演员放进真实环境）、3D Compositing（场景建图层）、Image to 3D Mesh、Character Posing（3D 摆姿势）、Background Removal。MIT 或 Apache-2.0 双协议，免费无订阅。注意：AI 模型调用需要在 ArtCraft 内登录模型提供商（或用自己的 API key）。",
-    icon: "apps/artcraft/icon.webp",
+    icon: "apps/artcraft/icon.webp?v=2",
     preview: "apps/artcraft/preview.webp",
     downloads: [
       { platform: "Windows (x64, 安装包)", file: "/dl/apps/artcraft/download/ArtCraft_0.41.0_x64-setup.exe", size: "—" },
@@ -793,7 +793,7 @@ window.APPS = [
     date: "2026-12-07",
     tagline: "Windows 上双击 APK 直接装，像原生 App 跑",
     description: "ApkStart 让 Windows 上的 Android 应用像原生程序一样工作——双击 APK 直接安装，生成桌面/开始菜单快捷方式（用原始 Android 图标），每个 App 独立可调整窗口，自动横竖屏切换。内置 QEMU Android 运行时，按需启动、空闲自动关闭。共享文件夹双向同步，平板布局、自动更新、安装恢复工具全有。纯 Windows 体验，不需要管模拟器命令行。",
-    icon: "apps/apkstart/icon.webp",
+    icon: "apps/apkstart/icon.webp?v=2",
     preview: "apps/apkstart/preview.webp",
     downloads: [
       { platform: "Windows (x64) 安装包", file: "/dl/apps/apkstart/download/ApkStart-0.6.6-Setup.exe", size: "—" },
@@ -966,6 +966,161 @@ window.APPS = [
       "支持一次勾选多个仓库批量 fetch / pull / push，microservice 拆分项目很省事。",
       "冲突用三方合并界面解决，diff 支持并排词级对比。",
       "需要临时切分支又不想动工作区时，直接用 worktree 管理。",
+    ],
+  },
+  {
+    id: "localsend",
+    name: "LocalSend",
+    category: "网络通信",
+    date: "2026-12-20",
+    tagline: "开源版 AirDrop，不联网也能跨设备互传文件",
+    description: "LocalSend 是免费开源的隔空投送（AirDrop）替代品——同一个局域网里的手机、电脑、平板之间直接互传文件、文字和文件夹，不用注册账号，不经过云端服务器，断网也能用。Windows / macOS / Linux / Android / iOS 全平台覆盖，传输走 HTTPS 加密，设备之间自动发现，也能手动输入 IP 直连。Flutter 写的，Apache-2.0 协议，10 万+ Stars。",
+    icon: "apps/localsend/icon.webp",
+    downloads: [
+      { platform: "Windows (x64)", file: "/dl/apps/localsend/download/LocalSend-1.19.1-windows-x86-64.exe", size: "19 MB" },
+      { platform: "Windows 便携版", file: "/dl/apps/localsend/download/LocalSend-1.19.1-windows-x86-64.zip", size: "24.9 MB" },
+      { platform: "macOS (Universal)", file: "/dl/apps/localsend/download/LocalSend-1.19.1.dmg", size: "50.5 MB" },
+    ],
+    install: [
+      "Windows：下载 exe 双击安装，或下载便携版 zip 解压后运行。",
+      "macOS：打开 dmg，把 LocalSend 拖进 Applications。",
+      "手机端在应用商店搜索 LocalSend 安装（同名开源版）。",
+      "首次打开如遇防火墙弹窗，请允许局域网访问，否则设备互相发现不了。",
+    ],
+    usage: [
+      "两台设备连到同一个 Wi-Fi / 局域网，打开 LocalSend 会自动发现彼此。",
+      "选好文件或文字点「发送」，在对方设备上点「接受」就开始传输。",
+      "没发现设备时：在发送页手动输入对方设备显示的 IP 地址直连。",
+      "传输记录里可以随时重发，也能临时改设备名方便对方辨认。",
+    ],
+  },
+  {
+    id: "umi-ocr",
+    name: "Umi-OCR",
+    category: "效率办公",
+    date: "2026-12-20",
+    tagline: "免费离线 OCR：截图识字、批量图片、PDF 都能识别",
+    description: "Umi-OCR 是免费开源的离线文字识别软件——截屏识字、批量导入图片、PDF 文档识别一条龙，还能排除水印 / 页眉页脚、扫描或生成二维码。内置多国语言识别库，不需要联网也不上传图片，全部在本机离线跑完。界面基于 Qt 写得很轻量，MIT 协议，约 5 万 Stars。",
+    icon: "apps/umi-ocr/icon.webp",
+    preview: "apps/umi-ocr/preview.webp",
+    downloads: [
+      { platform: "Windows（Paddle 引擎版）", file: "/dl/apps/umi-ocr/download/Umi-OCR_Paddle_v2.1.5.7z.exe", size: "128.1 MB" },
+      { platform: "Windows（Rapid 引擎版）", file: "/dl/apps/umi-ocr/download/Umi-OCR_Rapid_v2.1.5.7z.exe", size: "98.6 MB" },
+    ],
+    install: [
+      "下载 .7z.exe 后双击运行，选一个目录解压即完成安装（绿色自解压，无安装器）。",
+      "Paddle 版识别更准、体积稍大；Rapid 版体积小、启动和识别更快，按需选择。",
+      "解压后运行 Umi-OCR.exe 即可，首次打开会按需初始化语言库。",
+    ],
+    usage: [
+      "截图 OCR：点截图识别或按快捷键框选屏幕区域，文字立刻出现在右侧面板。",
+      "批量图片 / PDF：拖入多张图片或 PDF，选好输出格式后一键识别全部页面。",
+      "识别前可在「全局设置」切换语言库，或用忽略区域排除水印和页眉页脚。",
+      "识别结果支持复制、导出 TXT / Markdown / Excel，也能扫描或生成二维码。",
+    ],
+  },
+  {
+    id: "koodo-reader",
+    name: "Koodo Reader",
+    category: "实用工具",
+    date: "2026-12-20",
+    tagline: "现代开源电子书阅读器，全平台 + 云盘同步备份",
+    description: "Koodo Reader 是一款免费开源的现代电子书管理与阅读器——支持 EPUB、PDF、MOBI、AZW3、TXT、FB2、漫画 CBR / CBZ 等十几种格式，内置高亮笔记、书签、全文翻译、听书朗读、单页 / 双页模式和多种主题。书架可分类管理，阅读进度与笔记支持通过 Google Drive、Dropbox、OneDrive、WebDAV 等云盘同步备份。Windows / macOS / Linux / Android / iOS / 网页版全平台覆盖，AGPL-3.0 协议，2.9 万+ Stars。",
+    icon: "apps/koodo-reader/icon.webp",
+    downloads: [
+      { platform: "Windows (x64)", file: "/dl/apps/koodo-reader/download/Koodo-Reader-2.4.9-x64.exe", size: "113 MB" },
+      { platform: "Windows 便携版", file: "/dl/apps/koodo-reader/download/Koodo-Reader-2.4.9-x64-Portable.exe", size: "112.6 MB" },
+      { platform: "macOS (Apple Silicon)", file: "/dl/apps/koodo-reader/download/Koodo-Reader-2.4.9-arm64.dmg", size: "144.6 MB" },
+      { platform: "macOS (Intel)", file: "/dl/apps/koodo-reader/download/Koodo-Reader-2.4.9-x64.dmg", size: "151.4 MB" },
+    ],
+    install: [
+      "Windows：下载安装版双击安装，或下载便携版直接运行。",
+      "macOS：打开 dmg，把 Koodo Reader 拖进 Applications（按芯片选 arm64 或 x64）。",
+    ],
+    usage: [
+      "把本地电子书拖进书架，或点导入选择整个文件夹。",
+      "阅读时选中文字可高亮、记笔记、翻译，设置里可切换单页 / 双页和主题。",
+      "在设置 → 同步里绑定云盘，就能把书籍、进度和笔记备份到云端。",
+    ],
+  },
+  {
+    id: "flow-launcher",
+    name: "Flow Launcher",
+    category: "效率办公",
+    date: "2026-12-20",
+    tagline: "Windows 快速启动器：Alt+Space 搜文件、开程序、算数",
+    description: "Flow Launcher 是免费开源、社区活跃的 Windows 启动器——按 Alt+Space 呼出搜索框，秒开程序、搜索文件和文件夹（可接入 Everything 索引）、做计算、查词典、翻译、执行命令，还能用社区插件扩展出剪贴板历史、浏览器书签、待办、天气等能力。WPF / C# 原生开发，内存占用低、响应快，主题可自定义，MIT 协议，1.6 万+ Stars。",
+    icon: "apps/flow-launcher/icon.webp",
+    downloads: [
+      { platform: "Windows（安装版）", file: "/dl/apps/flow-launcher/download/Flow-Launcher-Setup.exe", size: "97.1 MB" },
+      { platform: "Windows（便携版）", file: "/dl/apps/flow-launcher/download/Flow-Launcher-Portable.zip", size: "196.5 MB" },
+    ],
+    install: [
+      "下载 Setup.exe 双击安装，或下载 Portable.zip 解压后运行 Flow.Launcher.exe。",
+      "首次启动会引导设置热键和语言，并询问是否开机自启。",
+      "建议在设置里开启 Everything 索引（需本机已装 Everything）以加速文件搜索。",
+    ],
+    usage: [
+      "按 Alt+Space 呼出搜索框，输入程序名 / 文件名后回车即可打开。",
+      "直接输入算式、单位换算或关键词，会显示计算、词典、翻译等即时结果。",
+      "在插件商店里一键安装社区插件，按插件提示的前缀关键词调用对应功能。",
+      "设置里可以改热键、换主题，并按需调整各插件的排序与开关。",
+    ],
+  },
+  {
+    id: "tailremote",
+    name: "TailRemote",
+    category: "网络通信",
+    date: "2026-12-21",
+    tagline: "0.5MB 原生远程桌面，浏览器直连，P2P WebRTC 最高 120fps",
+    description: "TailRemote 是 Lewis Orton 开源的超轻远程桌面——整个 Windows/macOS 主机端只有 0.5MB。通过 Tailscale 或局域网建立 WebRTC P2P 连接，硬件编码 HEVC 最高 120fps、输入延迟 10ms。Viewer 端不需要装任何 App，打开任意浏览器里的邀请链接就能看。benchmark 实测横跨 9500km、240ms RTT 的国际链路下仍稳定 53fps，完胜 TeamViewer/AnyDesk/Chrome Remote Desktop。零账号、零中继服务器、端到端加密（TLS + DTLS-SRTP）。原生 Win32/AppKit/C++ 实现，不依赖 Electron/Chromium。",
+    icon: "apps/tailremote/icon.webp",
+    preview: "apps/tailremote/preview.webp",
+    downloads: [
+      { platform: "Windows (x64)", file: "/dl/apps/tailremote/download/TailRemote-2.3.2-windows-x64-setup.exe", size: "0.5 MB" },
+      { platform: "macOS (Apple Silicon)", file: "/dl/apps/tailremote/download/TailRemote-arm64.dmg", size: "0.5 MB" },
+      { platform: "Linux (x64, Omarchy)", file: "/dl/apps/tailremote/download/tailremote-x86_64.pkg.tar.zst", size: "—" },
+    ],
+    install: [
+      "前置：装 Tailscale（免费 Personal 计划最多 100 设备），同账号登录主机和观看端。",
+      "主机端：Windows 双击 setup.exe 安装；macOS 拖 .dmg 进 Applications，首次授予屏幕录制和辅助功能权限。",
+      "打开 Tailscale Admin Console → DNS → 开启 MagicDNS + HTTPS。",
+      "同局域网免 Tailscale 也能用：tailremote direct on 开启直连模式，浏览器输 http://<主机IP>:7444 即可。",
+    ],
+    usage: [
+      "桌面端打开后自动显示 HTTPS URL 和 QR Code，手机/iPad 扫码浏览器直接打开。",
+      "tailremote status：CLI 一键查看版本、分辨率、延迟、直连 vs DERP 中继。",
+      "tailremote display add --width 1920 --height 1080 --hidpi：macOS 原生虚拟显示器，Windows 一键安装开源 VDD。",
+      "Settings → Remote Unlock：支持远程唤醒睡眠、通过锁屏和 UAC 提升。",
+    ],
+  },
+  {
+    id: "rscode",
+    name: "RSCode",
+    category: "开发工具",
+    date: "2026-12-21",
+    tagline: "Rust 原生重写 VS Code，2.46s 启动，240MB 内存，兼容 VS Code 生态",
+    description: "RSCode 是 rokartur 用 Rust + GPUI 从零重写的 VS Code——1:1 兼容 VS Code 1.151.0 的界面、快捷键、命令面板、主题和扩展 API。冷启动 2.46 秒（原版 6.2 秒），Peak 内存 240MB（原版 580MB），大文件打开瞬间响应。macOS 已签名并通过 Apple 公证，Windows Authenticode 签名，每月 27k+ 下载，8.8k+ GitHub Stars（过去 7 天涨了 3.9k）。MIT 协议，跨 Win/macOS/Linux 三平台，已有 659/683 个 VS Code 功能点完成实现。",
+    icon: "apps/rscode/icon.webp",
+    preview: "apps/rscode/preview.webp",
+    downloads: [
+      { platform: "Windows (x64)", file: "/dl/apps/rscode/download/RSCodeUserSetup-x64-1.151.0.4.exe", size: "105 MB" },
+      { platform: "macOS (Apple Silicon)", file: "/dl/apps/rscode/download/RSCode-1.151.0.4-darwin-arm64.dmg", size: "—" },
+      { platform: "macOS (Intel)", file: "/dl/apps/rscode/download/RSCode-1.151.0.4-darwin-x64.dmg", size: "—" },
+      { platform: "Linux (x64, AppImage)", file: "/dl/apps/rscode/download/RSCode-1.151.0.4-linux-x64.AppImage", size: "—" },
+    ],
+    install: [
+      "Windows：双击 RSCodeUserSetup-x64-xxx.exe，自动加入 PATH 和自更新。SmartScreen 首次启动会提示，右键 → 属性 → 解锁即可。",
+      "macOS：拖 .dmg 进 Applications，已签名公证，无 Gatekeeper 问题。",
+      "Linux：chmod +x AppImage 后直接运行；或 apt install ./xxx.deb / flatpak / snap。",
+      "Homebrew 用户：brew install --cask rscode（macOS 最快）。",
+    ],
+    usage: [
+      "首次启动自动导入 VS Code 的 settings.json、快捷键和扩展列表。",
+      "命令面板 (Ctrl/Cmd+Shift+P) 完全兼容 VS Code。",
+      "Ctrl/Cmd+Shift+O 内置 AI Agent 面板，多线程并行编辑。",
+      "插件兼容 VSIX，直接装 VS Code 扩展商店的大部分插件。",
+      "设置里可以导入 VS Code 主题、字体和工作区布局。",
     ],
   },
 ];

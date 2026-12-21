@@ -6,10 +6,11 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
 
-# HTML — content-hash 版本号机制：deploy 时 apps.js?v=hash 变 → 浏览器自然拉新
-# 所以 index.html 不需要 max-age=0，可以安全缓存 1 小时
+# HTML — 不缓存，保证每次打开都是最新版本（避免浏览器/中间层缓存旧页面）
+/
+  Cache-Control: no-store, must-revalidate
 /index.html
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: no-store, must-revalidate
 
 # JS 数据文件 — 1小时缓存（带版本号）
 /apps.js
@@ -17,6 +18,18 @@
 
 # Worker — 不缓存
 /_worker.js
+  Cache-Control: no-store
+
+# 管理后台 — 禁止搜索引擎收录、不缓存
+/78.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+/78
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+# API — 不缓存
+/api/*
   Cache-Control: no-store
 
 # 图片/静态资源 — 永久缓存（文件名不变就不变）

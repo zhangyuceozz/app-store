@@ -150,65 +150,848 @@ const MAP = {
   "GitHalo-0.9.19-macos-arm64.dmg": "/chobitsX/githalo/releases/download/v0.9.19/GitHalo-0.9.19-macos-arm64.dmg",
   "GitHalo-0.9.19-macos-x86_64.dmg": "/chobitsX/githalo/releases/download/v0.9.19/GitHalo-0.9.19-macos-x86_64.dmg",
   "GitHalo-0.9.19-windows-x86_64-setup.exe": "/chobitsX/githalo/releases/download/v0.9.19/GitHalo-0.9.19-windows-x86_64-setup.exe",
+  // LocalSend (localsend) v1.19.1
+  "LocalSend-1.19.1-windows-x86-64.exe": "/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-windows-x86-64.exe",
+  "LocalSend-1.19.1-windows-x86-64.zip": "/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-windows-x86-64.zip",
+  "LocalSend-1.19.1.dmg": "/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1.dmg",
+  // Umi-OCR (hiroi-sora) v2.1.5
+  "Umi-OCR_Paddle_v2.1.5.7z.exe": "/hiroi-sora/Umi-OCR/releases/download/v2.1.5/Umi-OCR_Paddle_v2.1.5.7z.exe",
+  "Umi-OCR_Rapid_v2.1.5.7z.exe": "/hiroi-sora/Umi-OCR/releases/download/v2.1.5/Umi-OCR_Rapid_v2.1.5.7z.exe",
+  // Koodo Reader (koodo-reader) v2.4.9
+  "Koodo-Reader-2.4.9-x64.exe": "/koodo-reader/koodo-reader/releases/download/v2.4.9/Koodo-Reader-2.4.9-x64.exe",
+  "Koodo-Reader-2.4.9-x64-Portable.exe": "/koodo-reader/koodo-reader/releases/download/v2.4.9/Koodo-Reader-2.4.9-x64-Portable.exe",
+  "Koodo-Reader-2.4.9-arm64.dmg": "/koodo-reader/koodo-reader/releases/download/v2.4.9/Koodo-Reader-2.4.9-arm64.dmg",
+  "Koodo-Reader-2.4.9-x64.dmg": "/koodo-reader/koodo-reader/releases/download/v2.4.9/Koodo-Reader-2.4.9-x64.dmg",
+  // Flow Launcher (Flow-Launcher) v2.1.4
+  "Flow-Launcher-Setup.exe": "/Flow-Launcher/Flow.Launcher/releases/download/v2.1.4/Flow-Launcher-Setup.exe",
+  "Flow-Launcher-Portable.zip": "/Flow-Launcher/Flow.Launcher/releases/download/v2.1.4/Flow-Launcher-Portable.zip",
+  // TailRemote v2.3.2（LewisOrton，0.5MB 超轻远程桌面，P2P WebRTC）
+  "TailRemote-2.3.2-windows-x64-setup.exe": "/LewisOrton/tailremote/releases/download/v2.3.2/TailRemote-2.3.2-windows-x64-setup.exe",
+  "TailRemote-arm64.dmg": "/LewisOrton/tailremote/releases/download/v2.3.2/TailRemote-arm64.dmg",
+  "tailremote-x86_64.pkg.tar.zst": "/LewisOrton/tailremote/releases/download/v2.3.2/tailremote-x86_64.pkg.tar.zst",
+  // RSCode v1.151.0.4（rokartur，Rust 重写 VS Code，8k Stars）
+  "RSCodeUserSetup-x64-1.151.0.4.exe": "/rokartur/rscode/releases/download/v1.151.0.4/RSCodeUserSetup-x64-1.151.0.4.exe",
+  "RSCode-1.151.0.4-darwin-arm64.dmg": "/rokartur/rscode/releases/download/v1.151.0.4/RSCode-1.151.0.4-darwin-arm64.dmg",
+  "RSCode-1.151.0.4-darwin-x64.dmg": "/rokartur/rscode/releases/download/v1.151.0.4/RSCode-1.151.0.4-darwin-x64.dmg",
+  "RSCode-1.151.0.4-linux-x64.AppImage": "/rokartur/rscode/releases/download/v1.151.0.4/RSCode-1.151.0.4-linux-x64.AppImage",
 };
+
+// 把探测阶段已读出的前缀 chunks + 剩余流拼回一个完整响应
+function buildProbeResponse(best) {
+  const { resp, chunks, reader, complete } = best;
+  const headers = new Headers(resp.headers);
+  // 调试/排查用：标出这次实际选中的源（镜像域名），不影响下载
+  if (best.via) headers.set("X-Dl-Via", best.via);
+  let i = 0;
+  let closed = false;
+  const body = new ReadableStream({
+    async pull(controller) {
+      if (i < chunks.length) {
+        controller.enqueue(chunks[i++]);
+        if (i === chunks.length && complete) { closed = true; controller.close(); }
+        return;
+      }
+      if (complete) {
+        if (!closed) { closed = true; controller.close(); }
+        return;
+      }
+      try {
+        const { done, value } = await reader.read();
+        if (done) { closed = true; controller.close(); }
+        else controller.enqueue(value);
+      } catch (e) {
+        closed = true;
+        try { controller.error(e); } catch (_) {}
+      }
+    },
+    cancel(reason) {
+      // 访客取消下载时同步取消上游读取，别继续占源站带宽
+      try { reader.cancel(reason); } catch (_) {}
+    },
+  });
+  return new Response(body, { status: resp.status, headers });
+}
 
 async function fetchUpstream(upstreamPath) {
   const upstream = upstreamPath.startsWith("http")
     ? upstreamPath
     : "https://github.com" + upstreamPath;
-  // 并行 race：所有 mirror + GitHub 直链同时发，谁先返回 ok 用谁
-  // 最坏情况从 N×30s 降到 1×~3s（最快那个 mirror/GitHub 的 TTFB）
+  // 并行探测：所有 mirror + GitHub 直链同时发请求，各试读前 96KB 比较「实际吞吐」，
+  // 不再谁响应头先到就用谁（否则 TTFB 快但只有十几 KB/s 的慢源会一路慢到底）。
+  // 第一个源出结果后再给其他源 800ms 竞速窗口，然后选吞吐最高的；
+  // 落败的请求全部 AbortController.abort()，不再后台继续拉整份文件抢带宽。
   const sources = [
     ...MIRRORS.map(m => m + "/" + upstream),
     upstream,
   ];
 
-  // 手动实现 Promise.any（兼容 Cloudflare Workers runtime）
-  // 每个 fetch 永远 resolve（返回 {ok, resp, err}），绝不 throw
-  const raceOne = (url) =>
-    fetch(url, {
-      cf: { cacheEverything: true, cacheTtl: 172800 },
-      headers: { "User-Agent": "ChovyStore/1.0" },
-      redirect: "follow",
-    }).then((resp) => {
-      if (!resp.ok) return { ok: false, err: "HTTP " + resp.status };
-      return { ok: true, resp };
-    }).catch((e) => ({ ok: false, err: String(e) }));
+  const PROBE_BYTES = 96 * 1024;
+  const PROBE_DEADLINE = 10000;
+  const GRACE_MS = 800;
 
-  const promises = sources.map(raceOne);
+  function probeSource(url, ctrl) {
+    return new Promise((resolve) => {
+      const t0 = Date.now();
+      let timedOut = false;
+      const timer = setTimeout(() => { timedOut = true; try { ctrl.abort(); } catch (_) {} }, PROBE_DEADLINE);
+
+      (async () => {
+        try {
+          const resp = await fetch(url, {
+            cf: { cacheEverything: true, cacheTtl: 172800 },
+            headers: { "User-Agent": "ChovyStore/1.0" },
+            redirect: "follow",
+            signal: ctrl.signal,
+          });
+          if (!resp.ok || !resp.body) {
+            clearTimeout(timer);
+            if (resp.body) { try { resp.body.cancel(); } catch (_) {} }
+            resolve({ ok: false, err: "HTTP " + resp.status });
+            return;
+          }
+          const reader = resp.body.getReader();
+          const chunks = [];
+          let total = 0;
+          let complete = false;
+          try {
+            while (total < PROBE_BYTES) {
+              const { done, value } = await reader.read();
+              if (done) { complete = true; break; }
+              chunks.push(value);
+              total += value.byteLength;
+            }
+          } catch (readErr) {
+            // 探测超时被 abort（流已被中断，剩余部分读不了）→ 视为失败
+            clearTimeout(timer);
+            try { reader.cancel(); } catch (_) {}
+            resolve({ ok: false, err: timedOut ? "probe timeout" : String(readErr) });
+            return;
+          }
+          clearTimeout(timer);
+          const speed = total / Math.max(1, Date.now() - t0); // bytes/ms
+          resolve({ ok: true, speed, total, complete, chunks, reader, resp, via: new URL(url).host });
+        } catch (e) {
+          clearTimeout(timer);
+          resolve({ ok: false, err: String(e) });
+        }
+      })();
+    });
+  }
 
   return new Promise((resolve) => {
-    let remaining = promises.length;
-    let settled = false;
+    let resolved = false;
     let firstErr = null;
+    let graceTimer = null;
+    let allDeadline = null;
+    const entries = [];
 
-    const done = () => {
-      remaining--;
-      if (settled) return;
-      if (remaining <= 0) {
-        settled = true;
-        resolve(new Response("All sources failed: " + firstErr, { status: 502 }));
+    const clearTimers = () => {
+      if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
+      if (allDeadline) { clearTimeout(allDeadline); allDeadline = null; }
+    };
+
+    // 取消除 except 以外的所有候选：abort fetch + 取消已拿到的 body
+    const abortAll = (except) => {
+      for (const e of entries) {
+        if (e === except) continue;
+        try { e.ctrl.abort(); } catch (_) {}
+        if (e.result && e.result.reader) { try { e.result.reader.cancel(); } catch (_) {} }
       }
     };
 
-    promises.forEach((p) => {
-      p.then((r) => {
-        if (settled) return;
-        if (r.ok) {
-          settled = true;
-          resolve(r.resp);
-        } else {
-          if (!firstErr) firstErr = r.err;
-          done();
+    const finalize = () => {
+      if (resolved) return;
+      const oks = entries.filter(e => e.result && e.result.ok);
+      // 有源在探测窗口内已把整个文件读完的直接用它（不用等宽限窗口）
+      let best = oks.find(e => e.result.complete) || null;
+      if (!best) {
+        for (const e of oks) if (!best || e.result.speed > best.result.speed) best = e;
+      }
+      if (!best) {
+        if (entries.some(e => !e.settled)) return; // 还有源没出结果，继续等
+        resolved = true;
+        clearTimers();
+        abortAll(null);
+        resolve(new Response("All sources failed: " + firstErr, { status: 502 }));
+        return;
+      }
+      resolved = true;
+      clearTimers();
+      abortAll(best);
+      resolve(buildProbeResponse(best.result));
+    };
+
+    sources.forEach((url) => {
+      const ctrl = new AbortController();
+      const entry = { ctrl, result: null, settled: false };
+      entries.push(entry);
+      probeSource(url, ctrl).then((r) => {
+        entry.result = r;
+        entry.settled = true;
+        if (resolved) { // 已选定其他源，丢弃这个
+          try { ctrl.abort(); } catch (_) {}
+          if (r.ok && r.reader) { try { r.reader.cancel(); } catch (_) {} }
+          return;
         }
+        if (r.ok && r.complete) { finalize(); return; }
+        if (r.ok) {
+          if (!graceTimer) graceTimer = setTimeout(finalize, GRACE_MS);
+          return;
+        }
+        if (!firstErr) firstErr = r.err;
+        finalize();
       });
     });
+
+    // 兜底：保证最坏情况也能结束
+    allDeadline = setTimeout(finalize, PROBE_DEADLINE + 1500);
   });
 }
 
+/* ============ 动态数据 API：下载量统计 / 用户反馈 ============ */
+
+// 根据 Cloudflare 请求 Geo 信息推断大概地区（英文城市/省份转中文，未匹配则原样返回）
+const AREA_CN = {
+  beijing: "北京", shanghai: "上海", tianjin: "天津", chongqing: "重庆",
+  guangzhou: "广州", shenzhen: "深圳", hangzhou: "杭州", nanjing: "南京",
+  wuhan: "武汉", chengdu: "成都", "xi'an": "西安", xian: "西安",
+  suzhou: "苏州", changsha: "长沙", zhengzhou: "郑州", qingdao: "青岛",
+  shenyang: "沈阳", dalian: "大连", xiamen: "厦门", fuzhou: "福州",
+  jinan: "济南", harbin: "哈尔滨", kunming: "昆明", hefei: "合肥",
+  shijiazhuang: "石家庄", taiyuan: "太原", nanning: "南宁", nanchang: "南昌",
+  guiyang: "贵阳", lanzhou: "兰州", haikou: "海口", yinchuan: "银川",
+  xining: "西宁", urumqi: "乌鲁木齐", hohhot: "呼和浩特", changchun: "长春",
+  foshan: "佛山", dongguan: "东莞", ningbo: "宁波", wuxi: "无锡",
+  zhuhai: "珠海", wenzhou: "温州", changzhou: "常州", nantong: "南通",
+  xuzhou: "徐州", yantai: "烟台", luoyang: "洛阳", shaoxing: "绍兴",
+  jiaxing: "嘉兴", huizhou: "惠州", zhongshan: "中山", shantou: "汕头",
+  zhanjiang: "湛江", quanzhou: "泉州", jinhua: "金华", guilin: "桂林",
+  sanya: "三亚", langfang: "廊坊", baoding: "保定", tangshan: "唐山",
+  wuhu: "芜湖", ganzhou: "赣州", hengyang: "衡阳", yiwu: "义乌",
+  guangdong: "广东", jiangsu: "江苏", zhejiang: "浙江", shandong: "山东",
+  henan: "河南", sichuan: "四川", hubei: "湖北", hunan: "湖南",
+  fujian: "福建", anhui: "安徽", hebei: "河北", shaanxi: "陕西",
+  shanxi: "山西", jiangxi: "江西", yunnan: "云南", guizhou: "贵州",
+  guangxi: "广西", hainan: "海南", liaoning: "辽宁", jilin: "吉林",
+  heilongjiang: "黑龙江", gansu: "甘肃", qinghai: "青海", ningxia: "宁夏",
+  xinjiang: "新疆", tibet: "西藏", xizang: "西藏", "inner mongolia": "内蒙古",
+  "hong kong": "香港", macau: "澳门", macao: "澳门", taiwan: "台湾",
+  "beijing shi": "北京", "shanghai shi": "上海", "tianjin shi": "天津",
+  "chongqing shi": "重庆", "guangdong sheng": "广东"
+};
+const COUNTRY_CN = {
+  CN: "中国", HK: "香港", MO: "澳门", TW: "台湾", US: "美国", JP: "日本",
+  SG: "新加坡", GB: "英国", KR: "韩国", DE: "德国", FR: "法国", CA: "加拿大",
+  AU: "澳大利亚", RU: "俄罗斯"
+};
+
+function geoArea(cf) {
+  const norm = (s) => String(s || "").trim().toLowerCase();
+  const c = norm(cf.city);
+  const r = norm(cf.region);
+  const cc = String(cf.country || "").toUpperCase();
+  if (c && AREA_CN[c]) return AREA_CN[c];
+  if (r && AREA_CN[r]) return AREA_CN[r];
+  if (cc && COUNTRY_CN[cc]) return COUNTRY_CN[cc];
+  return cf.city || cf.region || cc || "";
+}
+
+// 行政区划码 → 省级名称（太平洋电脑网 IP 库返回的数字 cityCode 备用映射）
+const ADCODE_PROV = {
+  "11": "北京", "12": "天津", "13": "河北", "14": "山西", "15": "内蒙古",
+  "21": "辽宁", "22": "吉林", "23": "黑龙江", "31": "上海", "32": "江苏",
+  "33": "浙江", "34": "安徽", "35": "福建", "36": "江西", "37": "山东",
+  "41": "河南", "42": "湖北", "43": "湖南", "44": "广东", "45": "广西",
+  "46": "海南", "50": "重庆", "51": "四川", "52": "贵州", "53": "云南",
+  "54": "西藏", "61": "陕西", "62": "甘肃", "63": "青海", "64": "宁夏",
+  "65": "新疆"
+};
+const ADCODE_CITY = {
+  "130100": "石家庄", "130200": "唐山", "130300": "秦皇岛", "130400": "邯郸", "130500": "邢台", "130600": "保定", "130700": "张家口", "130800": "承德", "130900": "沧州", "131000": "廊坊", "131100": "衡水",
+  "140100": "太原", "140200": "大同", "140300": "阳泉", "140400": "长治", "140500": "晋城", "140600": "朔州", "140700": "晋中", "140800": "运城", "140900": "忻州", "141000": "临汾", "141100": "吕梁",
+  "150100": "呼和浩特", "150200": "包头", "150300": "乌海", "150400": "赤峰", "150500": "通辽", "150600": "鄂尔多斯", "150700": "呼伦贝尔", "150800": "巴彦淖尔", "150900": "乌兰察布", "152200": "兴安盟", "152500": "锡林郭勒盟", "152900": "阿拉善盟",
+  "210100": "沈阳", "210200": "大连", "210300": "鞍山", "210400": "抚顺", "210500": "本溪", "210600": "丹东", "210700": "锦州", "210800": "营口", "210900": "阜新", "211000": "辽阳", "211100": "盘锦", "211200": "铁岭", "211300": "朝阳", "211400": "葫芦岛",
+  "220100": "长春", "220200": "吉林", "220300": "四平", "220400": "辽源", "220500": "通化", "220600": "白山", "220700": "松原", "220800": "白城", "222400": "延边",
+  "230100": "哈尔滨", "230200": "齐齐哈尔", "230300": "鸡西", "230400": "鹤岗", "230500": "双鸭山", "230600": "大庆", "230700": "伊春", "230800": "佳木斯", "230900": "七台河", "231000": "牡丹江", "231100": "黑河", "231200": "绥化", "232700": "大兴安岭",
+  "320100": "南京", "320200": "无锡", "320300": "徐州", "320400": "常州", "320500": "苏州", "320600": "南通", "320700": "连云港", "320800": "淮安", "320900": "盐城", "321000": "扬州", "321100": "镇江", "321200": "泰州", "321300": "宿迁",
+  "330100": "杭州", "330200": "宁波", "330300": "温州", "330400": "嘉兴", "330500": "湖州", "330600": "绍兴", "330700": "金华", "330800": "衢州", "330900": "舟山", "331000": "台州", "331100": "丽水",
+  "340100": "合肥", "340200": "芜湖", "340300": "蚌埠", "340400": "淮南", "340500": "马鞍山", "340600": "淮北", "340700": "铜陵", "340800": "安庆", "341000": "黄山", "341100": "滁州", "341200": "阜阳", "341300": "宿州", "341500": "六安", "341600": "亳州", "341700": "池州", "341800": "宣城",
+  "350100": "福州", "350200": "厦门", "350300": "莆田", "350400": "三明", "350500": "泉州", "350600": "漳州", "350700": "南平", "350800": "龙岩", "350900": "宁德",
+  "360100": "南昌", "360200": "景德镇", "360300": "萍乡", "360400": "九江", "360500": "新余", "360600": "鹰潭", "360700": "赣州", "360800": "吉安", "360900": "宜春", "361000": "抚州", "361100": "上饶",
+  "370100": "济南", "370200": "青岛", "370300": "淄博", "370400": "枣庄", "370500": "东营", "370600": "烟台", "370700": "潍坊", "370800": "济宁", "370900": "泰安", "371000": "威海", "371100": "日照", "371300": "临沂", "371400": "德州", "371500": "聊城", "371600": "滨州", "371700": "菏泽",
+  "410100": "郑州", "410200": "开封", "410300": "洛阳", "410400": "平顶山", "410500": "安阳", "410600": "鹤壁", "410700": "新乡", "410800": "焦作", "410900": "濮阳", "411000": "许昌", "411100": "漯河", "411200": "三门峡", "411300": "南阳", "411400": "商丘", "411500": "信阳", "411600": "周口", "411700": "驻马店",
+  "420100": "武汉", "420200": "黄石", "420300": "十堰", "420500": "宜昌", "420600": "襄阳", "420700": "鄂州", "420800": "荆门", "420900": "孝感", "421000": "荆州", "421100": "黄冈", "421200": "咸宁", "421300": "随州", "422800": "恩施",
+  "430100": "长沙", "430200": "株洲", "430300": "湘潭", "430400": "衡阳", "430500": "邵阳", "430600": "岳阳", "430700": "常德", "430800": "张家界", "430900": "益阳", "431000": "郴州", "431100": "永州", "431200": "怀化", "431300": "娄底", "433100": "湘西",
+  "440100": "广州", "440200": "韶关", "440300": "深圳", "440400": "珠海", "440500": "汕头", "440600": "佛山", "440700": "江门", "440800": "湛江", "440900": "茂名", "441200": "肇庆", "441300": "惠州", "441400": "梅州", "441500": "汕尾", "441600": "河源", "441700": "阳江", "441800": "清远", "441900": "东莞", "442000": "中山", "445100": "潮州", "445200": "揭阳", "445300": "云浮",
+  "450100": "南宁", "450200": "柳州", "450300": "桂林", "450400": "梧州", "450500": "北海", "450600": "防城港", "450700": "钦州", "450800": "贵港", "450900": "玉林", "451000": "百色", "451100": "贺州", "451200": "河池", "451300": "来宾", "451400": "崇左",
+  "460100": "海口", "460200": "三亚", "460300": "三沙", "460400": "儋州",
+  "510100": "成都", "510300": "自贡", "510400": "攀枝花", "510500": "泸州", "510600": "德阳", "510700": "绵阳", "510800": "广元", "510900": "遂宁", "511000": "内江", "511100": "乐山", "511300": "南充", "511400": "眉山", "511500": "宜宾", "511600": "广安", "511700": "达州", "511800": "雅安", "511900": "巴中", "512000": "资阳", "513200": "阿坝", "513300": "甘孜", "513400": "凉山",
+  "520100": "贵阳", "520200": "六盘水", "520300": "遵义", "520400": "安顺", "520500": "毕节", "520600": "铜仁", "522300": "黔西南", "522600": "黔东南", "522700": "黔南",
+  "530100": "昆明", "530300": "曲靖", "530400": "玉溪", "530500": "保山", "530600": "昭通", "530700": "丽江", "530800": "普洱", "530900": "临沧", "532300": "楚雄", "532500": "红河", "532600": "文山", "532800": "西双版纳", "532900": "大理", "533100": "德宏", "533300": "怒江", "533400": "迪庆",
+  "540100": "拉萨", "540200": "日喀则", "540300": "昌都", "540400": "林芝", "540500": "山南", "540600": "那曲", "542500": "阿里",
+  "610100": "西安", "610200": "铜川", "610300": "宝鸡", "610400": "咸阳", "610500": "渭南", "610600": "延安", "610700": "汉中", "610800": "榆林", "610900": "安康", "611000": "商洛",
+  "620100": "兰州", "620200": "嘉峪关", "620300": "金昌", "620400": "白银", "620500": "天水", "620600": "武威", "620700": "张掖", "620800": "平凉", "620900": "酒泉", "621000": "庆阳", "621100": "定西", "621200": "陇南", "622900": "临夏", "623000": "甘南",
+  "630100": "西宁", "630200": "海东", "632200": "海北", "632300": "黄南", "632500": "海南州", "632600": "果洛", "632700": "玉树", "632800": "海西",
+  "640100": "银川", "640200": "石嘴山", "640300": "吴忠", "640400": "固原", "640500": "中卫",
+  "650100": "乌鲁木齐", "650200": "克拉玛依", "650400": "吐鲁番", "650500": "哈密", "652300": "昌吉", "652700": "博尔塔拉", "652800": "巴音郭楞", "652900": "阿克苏", "653000": "克孜勒苏", "653100": "喀什", "653200": "和田", "654000": "伊犁", "654200": "塔城", "654300": "阿勒泰", "659000": "石河子"
+};
+
+function cleanCity(s) {
+  return String(s || "").trim().replace(/市$/, "");
+}
+function cleanProv(s) {
+  return String(s || "").trim().replace(/(壮族自治区|回族自治区|维吾尔自治区|特别行政区|自治区|省|市|区)$/, "");
+}
+
+async function fetchWithTimeout(url, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { signal: ctrl.signal, headers: { "User-Agent": "Mozilla/5.0 zzamdh-geo" } });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 多源查询访客大概地区（全国通用：优先定位到区县/地级市，失败逐级回退，结果缓存 KV 7 天）
+async function lookupArea(env, ip, cf) {
+  if (!ip) return geoArea(cf);
+  const cacheKey = "geo2:" + ip;
+  if (env && env.KV) {
+    try {
+      const cached = await env.KV.get(cacheKey);
+      if (cached) return cached;
+    } catch (e) {}
+  }
+  let area = "";
+
+  // 1) VORE-API：国内 IPv4/IPv6 定位到区县级，中文返回（省/市/区县任意层级通用）
+  try {
+    const res = await fetchWithTimeout("https://api.vore.top/api/IPdata?ip=" + ip, 4500);
+    if (res.ok) {
+      const d = await res.json();
+      if (d && d.code === 200 && d.adcode) {
+        const city = cleanCity(d.adcode.c);
+        const prov = cleanProv(d.adcode.p);
+        let district = "";
+        if (d.ipdata && d.ipdata.info3) district = String(d.ipdata.info3).trim();
+        if (!district && d.detail && d.detail.district) district = String(d.detail.district).trim();
+        district = district.replace(/^(市辖区|市辖县)$/, "");
+        if (city) {
+          area = district && district.indexOf(city) === -1 ? city + "·" + district : city;
+        } else if (prov) {
+          area = district && district.indexOf(prov) === -1 ? prov + "·" + district : prov;
+        }
+      }
+    }
+  } catch (e) {}
+
+  // 2) 太平洋电脑网 IP 库：只取数字行政区划码，避开 GBK 编码问题
+  if (!area) {
+    try {
+      const res = await fetchWithTimeout("https://whois.pconline.com.cn/ipJson.jsp?ip=" + ip + "&json=true", 4500);
+      if (res.ok) {
+        const text = await res.text();
+        const m = text.match(/"cityCode"\s*:\s*"(\d+)"/);
+        if (m) {
+          const code = m[1];
+          if (ADCODE_CITY[code]) area = ADCODE_CITY[code];
+          else if (ADCODE_PROV[code.slice(0, 2)]) area = ADCODE_PROV[code.slice(0, 2)];
+        }
+      }
+    } catch (e) {}
+  }
+
+  // 3) ip-api.com（中文，IPv4 市级较准）
+  if (!area) {
+    try {
+      const res = await fetchWithTimeout("http://ip-api.com/json/" + ip + "?lang=zh-CN&fields=status,country,regionName,city", 4500);
+      if (res.ok) {
+        const d = await res.json();
+        if (d && d.status === "success") {
+          area = cleanCity(d.city) || cleanProv(d.regionName) || String(d.country || "");
+        }
+      }
+    } catch (e) {}
+  }
+
+  // 4) 回退 Cloudflare 自带粗定位（只到省会/国家，不缓存以便下次重试第三方）
+  if (!area) return geoArea(cf);
+
+  if (area && env && env.KV) {
+    try {
+      await env.KV.put(cacheKey, area, { expirationTtl: 7 * 24 * 3600 });
+    } catch (e) {}
+  }
+  return area;
+}
+
+function jsonResp(data, status, extraHeaders) {
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+  });
+  if (extraHeaders) {
+    Object.keys(extraHeaders).forEach((k) => headers.set(k, extraHeaders[k]));
+  }
+  return new Response(JSON.stringify(data), { status: status || 200, headers });
+}
+
+function safeEqual(a, b) {
+  a = String(a || "");
+  b = String(b || "");
+  let diff = a.length ^ b.length;
+  const len = Math.max(a.length, b.length);
+  for (let i = 0; i < len; i++) {
+    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
+async function sha16(value) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(value)));
+  return Array.from(new Uint8Array(buf).slice(0, 8))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+const STATS_KEY = "stats:apps";
+const LIKES_KEY = "stats:likes";
+const RATING_KEY = "stats:rating";
+const STATS_API = "https://appstore-stats-do.zzsndm.workers.dev";
+
+function normRating(r) {
+  const src = r && typeof r === "object" ? r : {};
+  const dist = src.dist && typeof src.dist === "object" ? src.dist : {};
+  return { count: Number(src.count) || 0, sum: Number(src.sum) || 0, dist };
+}
+
+async function statsApi(env, path, init) {
+  const headers = new Headers((init && init.headers) || {});
+  headers.set("x-stats-token", (env && env.STATS_API_TOKEN) || "");
+  const res = await fetch(STATS_API + path, Object.assign({}, init, { headers }));
+  if (!res.ok) throw new Error("stats api " + res.status);
+  return res.json();
+}
+
+async function readStats(env) {
+  try {
+    const d = await statsApi(env, "/stats");
+    if (d && d.ok) {
+      return {
+        total: Number(d.total) || 0,
+        apps: d.apps || {},
+        likes: d.likes && typeof d.likes === "object" ? d.likes : {},
+        rating: normRating(d.rating),
+      };
+    }
+  } catch (e) {}
+  return readStatsKV(env);
+}
+
+async function recordDownload(env, id) {
+  try {
+    const d = await statsApi(env, "/dl", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    if (d && d.ok) return { total: Number(d.total) || 0, apps: d.apps || {} };
+  } catch (e) {}
+  return recordDownloadKV(env, id);
+}
+
+async function recordLike(env, id, delta) {
+  try {
+    const d = await statsApi(env, "/like", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, delta }),
+    });
+    if (d && d.ok) return { likes: d.likes && typeof d.likes === "object" ? d.likes : {} };
+  } catch (e) {}
+  return recordLikeKV(env, id, delta);
+}
+
+async function recordRate(env, stars) {
+  try {
+    const d = await statsApi(env, "/rate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ stars }),
+    });
+    if (d && d.ok) return { rating: normRating(d.rating) };
+  } catch (e) {}
+  return recordRateKV(env, stars);
+}
+
+async function recordRateKV(env, stars) {
+  const kv = env.KV;
+  let rating = normRating(null);
+  if (!kv) return { rating };
+  try {
+    const raw = await kv.get(RATING_KEY);
+    if (raw) rating = normRating(JSON.parse(raw));
+  } catch (e) {}
+  rating.count += 1;
+  rating.sum += stars;
+  rating.dist = rating.dist || {};
+  rating.dist[stars] = (Number(rating.dist[stars]) || 0) + 1;
+  try {
+    await kv.put(RATING_KEY, JSON.stringify(rating));
+  } catch (e) {}
+  return { rating };
+}
+
+async function readStatsKV(env) {
+  const kv = env.KV;
+  const apps = {};
+  let total = 0;
+  let likes = {};
+  let rating = normRating(null);
+  if (!kv) return { total, apps, likes, rating };
+  try {
+    const rawL = await kv.get(LIKES_KEY);
+    if (rawL) {
+      const l = JSON.parse(rawL);
+      if (l && typeof l === "object") likes = l;
+    }
+  } catch (e) {}
+  try {
+    const rawR = await kv.get(RATING_KEY);
+    if (rawR) rating = normRating(JSON.parse(rawR));
+  } catch (e) {}
+
+  // 优先读取实时汇总键（get 比 list 更即时），避免刚下载完刷新丢计数
+  try {
+    const raw = await kv.get(STATS_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && d.apps && typeof d.apps === "object") {
+        return { total: Number(d.total) || 0, apps: d.apps, likes, rating };
+      }
+    }
+  } catch (e) {}
+
+  // 回退：从历史下载事件 key 重新聚合（并写回汇总键）
+  let cursor;
+  while (true) {
+    const opts = { prefix: "dl:", limit: 1000 };
+    if (cursor) opts.cursor = cursor;
+    const res = await kv.list(opts);
+    const legacy = [];
+    res.keys.forEach((k) => {
+      const rest = k.name.slice(3);
+      const idx = rest.indexOf(":");
+      if (idx === -1) {
+        if (rest) legacy.push(k.name);
+        return;
+      }
+      const id = rest.slice(0, idx);
+      if (!id) return;
+      apps[id] = (apps[id] || 0) + 1;
+      total += 1;
+    });
+    if (legacy.length) {
+      const pairs = await Promise.all(
+        legacy.map(async (name) => {
+          const id = name.slice(3);
+          const val = parseInt((await kv.get(name)) || "0", 10) || 0;
+          return [id, Math.max(0, val)];
+        })
+      );
+      pairs.forEach((p) => {
+        if (!p[0] || !p[1]) return;
+        apps[p[0]] = (apps[p[0]] || 0) + p[1];
+        total += p[1];
+      });
+    }
+    if (res.list_complete) break;
+    cursor = res.cursor;
+    if (!cursor) break;
+  }
+  if (total > 0) {
+    try {
+      await kv.put(STATS_KEY, JSON.stringify({ total, apps }));
+    } catch (e) {}
+  }
+  return { total, apps, likes, rating };
+}
+
+async function recordLikeKV(env, id, delta) {
+  const kv = env.KV;
+  let likes = {};
+  if (!kv) return { likes };
+  try {
+    const raw = await kv.get(LIKES_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && typeof d === "object") likes = d;
+    }
+  } catch (e) {}
+  likes[id] = Math.max(0, (Number(likes[id]) || 0) + delta);
+  try {
+    await kv.put(LIKES_KEY, JSON.stringify(likes));
+  } catch (e) {}
+  return { likes };
+}
+
+async function recordDownloadKV(env, id) {
+  const kv = env.KV;
+  if (!kv) return { total: 0, apps: {} };
+  let data = { total: 0, apps: {} };
+  try {
+    const raw = await kv.get(STATS_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && d.apps && typeof d.apps === "object") data = d;
+    }
+  } catch (e) {}
+  data.apps[id] = (Number(data.apps[id]) || 0) + 1;
+  data.total = (Number(data.total) || 0) + 1;
+  await kv.put(STATS_KEY, JSON.stringify(data));
+  // 同时保留独立事件 key 作为审计与兜底
+  await kv.put("dl:" + id + ":" + Date.now().toString(36) + ":" + Math.random().toString(36).slice(2, 8), "1");
+  return { total: data.total, apps: data.apps };
+}
+
+async function handleFeedback(request, env) {
+  const kv = env.KV;
+  if (!kv) return jsonResp({ ok: false, error: "服务暂时不可用，请稍后再试" }, 503);
+
+  let body = null;
+  try {
+    const raw = await request.text();
+    if (raw.length > 12000) return jsonResp({ ok: false, error: "内容过长" }, 413);
+    body = JSON.parse(raw);
+  } catch (e) {
+    return jsonResp({ ok: false, error: "请求格式不正确" }, 400);
+  }
+  if (!body || typeof body !== "object") return jsonResp({ ok: false, error: "请求格式不正确" }, 400);
+
+  // 蜜罐字段：机器人填了就直接假装成功，不落库
+  if (body.hp) return jsonResp({ ok: true });
+
+  const message = String(body.message || "").trim();
+  const contact = String(body.contact || "").trim();
+  if (!message) return jsonResp({ ok: false, error: "请先填写反馈内容" }, 400);
+  if (message.length > 2000) return jsonResp({ ok: false, error: "反馈内容过长（最多 2000 字）" }, 400);
+  if (contact.length > 200) return jsonResp({ ok: false, error: "联系方式过长" }, 400);
+
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (ip) {
+    const rlKey = "fb_rl:" + (await sha16(ip));
+    const hit = await kv.get(rlKey);
+    if (hit) return jsonResp({ ok: false, error: "提交太频繁，请稍后再试" }, 429);
+    await kv.put(rlKey, "1", { expirationTtl: 60 });
+  }
+
+  // 记录反馈人的大概地区（复用 /api/ip 的多源定位与 KV 缓存）
+  let area = "";
+  const safeIp = /^[0-9a-fA-F:.]{3,45}$/.test(ip) ? ip : "";
+  if (safeIp) {
+    try { area = await lookupArea(env, safeIp, request.cf || {}); } catch (e) {}
+  }
+
+  const now = Date.now();
+  const rid = now.toString(36) + Math.random().toString(36).slice(2, 10);
+  const key = "fb:" + String(now).padStart(14, "0") + ":" + rid;
+  const item = {
+    id: rid,
+    message,
+    contact,
+    time: now,
+    iso: new Date(now).toISOString(),
+    page: String(body.page || "").slice(0, 200),
+    country: (request.cf && request.cf.country) || "",
+    area: area,
+    ip: ip,
+    ua: (request.headers.get("User-Agent") || "").slice(0, 200),
+  };
+  await kv.put(key, JSON.stringify(item));
+  return jsonResp({ ok: true });
+}
+
+async function handleAdminFeedback(env, request) {
+  const kv = env.KV;
+  if (!kv) return jsonResp({ ok: false, error: "服务暂时不可用" }, 503);
+  let cursor;
+  let keys = [];
+  while (true) {
+    const opts = { prefix: "fb:", limit: 1000 };
+    if (cursor) opts.cursor = cursor;
+    const res = await kv.list(opts);
+    res.keys.forEach((k) => keys.push(k.name));
+    if (res.list_complete) break;
+    cursor = res.cursor;
+    if (!cursor) break;
+  }
+  keys.sort().reverse();
+  keys = keys.slice(0, 200);
+  const items = (
+    await Promise.all(
+      keys.map(async (k) => {
+        try {
+          const v = await kv.get(k);
+          if (!v) return null;
+          const o = JSON.parse(v);
+          o._key = k;
+          return o;
+        } catch (e) {
+          return null;
+        }
+      })
+    )
+  ).filter(Boolean);
+  items.sort((a, b) => (b.time || 0) - (a.time || 0));
+  // 旧反馈没有 area 字段：按 IP 现场补算大概地区（分批并发，结果走 geo2 缓存）
+  const cf = (request && request.cf) || {};
+  const need = items
+    .filter((it) => it && !it.area && it.ip && /^[0-9a-fA-F:.]{3,45}$/.test(it.ip))
+    .slice(0, 60);
+  for (let i = 0; i < need.length; i += 6) {
+    await Promise.all(
+      need.slice(i, i + 6).map(async (it) => {
+        try {
+          const a = await lookupArea(env, it.ip, cf);
+          if (a) it.area = a;
+        } catch (e) {}
+      })
+    );
+  }
+  return jsonResp({ ok: true, items });
+}
+
+// 删除单条反馈（管理端）
+async function handleDeleteFeedback(env, url) {
+  const kv = env.KV;
+  if (!kv) return jsonResp({ ok: false, error: "服务暂时不可用" }, 503);
+  const item = String(url.searchParams.get("item") || "").trim();
+  if (!/^fb:\d{14}:[a-z0-9]{1,40}$/.test(item)) return jsonResp({ ok: false, error: "无效的反馈标识" }, 400);
+  await kv.delete(item);
+  return jsonResp({ ok: true });
+}
+
+async function handleApi(request, env, url, ctx) {
+  const p = url.pathname;
+
+  if (p === "/api/feedback") {
+    if (request.method !== "POST") return jsonResp({ ok: false, error: "Method Not Allowed" }, 405);
+    return handleFeedback(request, env);
+  }
+
+  if (p === "/api/dl") {
+    if (request.method !== "POST") return jsonResp({ ok: false, error: "Method Not Allowed" }, 405);
+    let body = null;
+    try {
+      body = await request.json();
+    } catch (e) {
+      return jsonResp({ ok: false, error: "请求格式不正确" }, 400);
+    }
+    const id = String((body && body.id) || "").trim();
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return jsonResp({ ok: false, error: "无效的应用 ID" }, 400);
+    const stats = await recordDownload(env, id);
+    return jsonResp({ ok: true, total: stats && stats.total, apps: (stats && stats.apps) || {} });
+  }
+
+  if (p === "/api/ip") {
+    if (request.method !== "GET" && request.method !== "POST") return jsonResp({ ok: false, error: "Method Not Allowed" }, 405);
+    const ip = request.headers.get("CF-Connecting-IP") || "";
+    const cf = request.cf || {};
+    const country = cf.country || "";
+    const safeIp = /^[0-9a-fA-F:.]{3,45}$/.test(ip) ? ip : "";
+    const area = await lookupArea(env, safeIp, cf);
+    return jsonResp({ ok: true, ip: ip, country: country, area: area });
+  }
+
+  if (p === "/api/like") {
+    if (request.method !== "POST") return jsonResp({ ok: false, error: "Method Not Allowed" }, 405);
+    let body = null;
+    try {
+      body = await request.json();
+    } catch (e) {
+      return jsonResp({ ok: false, error: "请求格式不正确" }, 400);
+    }
+    const id = String((body && body.id) || "").trim();
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return jsonResp({ ok: false, error: "无效的应用 ID" }, 400);
+    const delta = Number(body && body.delta) < 0 ? -1 : 1;
+    const res = await recordLike(env, id, delta);
+    return jsonResp({ ok: true, likes: (res && res.likes) || {} });
+  }
+
+  if (p === "/api/rate") {
+    if (request.method !== "POST") return jsonResp({ ok: false, error: "Method Not Allowed" }, 405);
+    let body = null;
+    try {
+      body = await request.json();
+    } catch (e) {
+      return jsonResp({ ok: false, error: "请求格式不正确" }, 400);
+    }
+    const stars = Number(body && body.stars);
+    if (!Number.isInteger(stars) || stars < 1 || stars > 5) return jsonResp({ ok: false, error: "评分必须是 1-5 星" }, 400);
+    // 「一个用户只出现/评价一次」由前端 localStorage 控制；这里不做 IP 去重，避免共享出口 IP 的用户被误伤
+    const res = await recordRate(env, stars);
+    return jsonResp({ ok: true, rating: (res && res.rating) || normRating(null) });
+  }
+
+  if (p === "/api/stats") {
+    if (request.method !== "GET") return jsonResp({ ok: false, error: "Method Not Allowed" }, 405);
+    if (!env.KV) return jsonResp({ ok: false, error: "服务暂时不可用" }, 503);
+    const stats = await readStats(env);
+    return jsonResp({ ok: true, total: stats.total, apps: stats.apps, likes: stats.likes || {}, rating: stats.rating || normRating(null) });
+  }
+
+  if (p === "/api/admin/reset-stats") {
+    if (request.method !== "POST") return jsonResp({ ok: false, error: "Method Not Allowed" }, 405);
+    const expected = env.STORE_ADMIN_KEY || "";
+    const supplied = url.searchParams.get("key") || request.headers.get("x-admin-key") || "";
+    if (!expected || !safeEqual(supplied, expected)) {
+      return jsonResp({ ok: false, error: "无权限，管理密钥不正确" }, 401);
+    }
+    try {
+      await statsApi(env, "/reset", { method: "POST" });
+      return jsonResp({ ok: true });
+    } catch (e) {
+      return jsonResp({ ok: false, error: "重置失败" }, 500);
+    }
+  }
+
+  if (p === "/api/admin/stats" || p === "/api/admin/feedback") {
+    const allowDelete = p === "/api/admin/feedback" && request.method === "DELETE";
+    if (request.method !== "GET" && !allowDelete) return jsonResp({ ok: false, error: "Method Not Allowed" }, 405);
+    const expected = env.STORE_ADMIN_KEY || "";
+    const supplied = url.searchParams.get("key") || request.headers.get("x-admin-key") || "";
+    if (!expected || !safeEqual(supplied, expected)) {
+      return jsonResp({ ok: false, error: "无权限，管理密钥不正确" }, 401);
+    }
+    if (p === "/api/admin/feedback") {
+      if (allowDelete) return handleDeleteFeedback(env, url);
+      return handleAdminFeedback(env, request);
+    }
+    const stats = await readStats(env);
+    const apps = Object.keys(stats.apps)
+      .map((id) => ({ id, count: stats.apps[id] }))
+      .sort((a, b) => b.count - a.count);
+    return jsonResp({ ok: true, total: stats.total, apps, likes: stats.likes || {}, rating: stats.rating || normRating(null) });
+  }
+
+  return jsonResp({ ok: false, error: "Not Found" }, 404);
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    // 旧管理后台地址 → 新地址 /78
+    if (url.pathname === "/admin" || url.pathname === "/admin.html") {
+      return Response.redirect(url.origin + "/78" + url.search, 302);
+    }
+
+    // /api/ → 动态数据接口
+    if (url.pathname.startsWith("/api/")) {
+      return handleApi(request, env, url, ctx);
+    }
 
     // /dl/ → 下载反代
     const dlMatch = url.pathname.match(/^\/dl(\/.*)$/);

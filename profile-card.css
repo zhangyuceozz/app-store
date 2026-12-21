@@ -119,3 +119,6 @@
 
 /* modal panel：全息弱一点（不然内容被遮住），光斑/阴影更明显 */
 .modal .panel.profile-card { --pc-holo: 0.35; --pc-glare: 0.55; }
+
+/* 下载按钮保留全息/扫光等炫彩特效，但不再做 3D 弯曲/倾斜 */
+.profile-card.dl-btn { transform: none; }

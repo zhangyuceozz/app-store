@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /78
 
 Sitemap: https://zzamdh.cc.cd/sitemap.xml
