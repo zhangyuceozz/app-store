@@ -756,6 +756,37 @@ async function recordDownloadKV(env, id) {
   return { total: data.total, apps: data.apps };
 }
 
+// ============ 反馈内容自动过滤：拦截广告引流、脏话辱骂、乱码刷屏等非正常反馈 ============
+const FB_SPAM_RE = /(https?:\/\/|www\.|\.(?:com|cn|net|org|top|xyz|cc|vip|icu|club|shop)(?:\/|\b)|加(?:我|下)?(?:微信|微|vx|v信|qq|扣扣)|微信号|公众号|telegram|t\.me|刷单|兼职|日赚|返利|博彩|赌博|彩票|棋牌|色情|约炮|裸聊|成人(?:视频|网站)|外挂|破解版|代刷|引流|低价出|优惠券|seo)/i;
+const FB_PROFANITY_RE = /(傻逼|傻b|煞笔|沙比|脑残|智障|操你|草泥马|尼玛|他妈的|去死|fuck|shit|bitch|asshole)/i;
+
+function isNormalFeedback(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return false;
+  let meaningful = "";
+  try {
+    meaningful = s.replace(/[\s\p{P}\p{S}\p{C}\p{Z}]/gu, "");
+  } catch (e) {
+    meaningful = s.replace(/[\s\W_]+/g, "");
+  }
+  // 至少要有 2 个有意义的字符，且不能是纯数字 / 纯符号
+  if (meaningful.length < 2) return false;
+  if (!/[\u4e00-\u9fffA-Za-z]/.test(meaningful)) return false;
+  // 广告引流 / 网址 / 违禁词 / 脏话
+  if (FB_SPAM_RE.test(s) || FB_PROFANITY_RE.test(s)) return false;
+  const compact = s.replace(/\s+/g, "");
+  // 单字符刷屏（aaaaaaaa / 11111111 / ！！！！！！！）
+  if (/(.)\1{7,}/u.test(compact)) return false;
+  // 短片段重复刷屏（测试测试测试测试 / asdasdasd）
+  if (/(.{1,8}?)\1{3,}/u.test(compact)) return false;
+  // 字符重复度过高，疑似乱按键盘
+  const chars = Array.from(meaningful);
+  if (chars.length >= 8 && new Set(chars).size / chars.length < 0.2) return false;
+  // 常见键盘乱码连串
+  if (/(?:asdf|sdfg|dfgh|fghj|qwer|wert|erty|rtyu|zxcv|xcvb|cvbn|hjkl|uiop)/i.test(s)) return false;
+  return true;
+}
+
 async function handleFeedback(request, env) {
   const kv = env.KV;
   if (!kv) return jsonResp({ ok: false, error: "服务暂时不可用，请稍后再试" }, 503);
@@ -778,6 +809,8 @@ async function handleFeedback(request, env) {
   if (!message) return jsonResp({ ok: false, error: "请先填写反馈内容" }, 400);
   if (message.length > 2000) return jsonResp({ ok: false, error: "反馈内容过长（最多 2000 字）" }, 400);
   if (contact.length > 200) return jsonResp({ ok: false, error: "联系方式过长" }, 400);
+  // 自动过滤不是正常反馈的内容（垃圾广告 / 乱码 / 刷屏 / 脏话）
+  if (!isNormalFeedback(message)) return jsonResp({ ok: false, error: "内容未通过自动校验，请填写具体的建议或遇到的问题" }, 400);
 
   const ip = request.headers.get("CF-Connecting-IP") || "";
   if (ip) {
