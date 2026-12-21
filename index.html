@@ -1807,7 +1807,7 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
   }
 
   function iconHtml(a, cls) {
-    if (a.icon) return '<img class="' + cls + '" src="' + esc(a.icon) + '" alt="" loading="lazy" decoding="async">';
+    if (a.icon) return '<img class="' + cls + '" src="' + esc(a.icon) + '" alt="" decoding="async">';
     return '<div class="' + cls + ' avatar">' + esc((a.name || "?").charAt(0)) + "</div>";
   }
 
@@ -1864,6 +1864,21 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
     if (!query) return true;
     var hay = [a.name, a.tagline, a.description, a.category].join(" ").toLowerCase();
     return hay.indexOf(query) !== -1;
+  }
+
+  // 后台预加载并解码全部应用图标，切换分类时所有卡片可一次性完整呈现（不依赖懒加载逐步出现）
+  function preloadAllIcons() {
+    if (!Array.isArray(APPS)) return;
+    for (var i = 0; i < APPS.length; i++) {
+      var icon = APPS[i] && APPS[i].icon;
+      if (!icon) continue;
+      (function (src) {
+        var im = new Image();
+        im.decoding = "async";
+        im.src = src;
+        if (im.decode) { try { im.decode().catch(function () {}); } catch (e) {} }
+      })(icon);
+    }
   }
 
   // 页面切换 / 进入主站：画面从模糊逐渐变清晰浮现
@@ -2515,8 +2530,9 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
     if (e.target.hasAttribute && e.target.hasAttribute("data-close-lb")) closeLightbox();
   });
 
+  preloadAllIcons();
   buildBranchedMenu();
-  renderList(true); // 首次加载跳过淡入淡出
+  renderList(); // 一次性渲染全部卡片
   loadStats();
 
   var brandEl = document.getElementById("brand");
