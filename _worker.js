@@ -827,8 +827,8 @@ async function handleFeedback(request, env) {
   if (!message) return jsonResp({ ok: false, error: "请先填写反馈内容" }, 400);
   if (message.length > 2000) return jsonResp({ ok: false, error: "反馈内容过长（最多 2000 字）" }, 400);
   if (contact.length > 200) return jsonResp({ ok: false, error: "联系方式过长" }, 400);
-  // 自动过滤不是正常反馈的内容（垃圾广告 / 乱码 / 刷屏 / 脏话）
-  if (!isNormalFeedback(message)) return jsonResp({ ok: false, error: "内容未通过自动校验，请填写真实、具体的建议或遇到的问题" }, 400);
+  // 垃圾内容（广告 / 乱码 / 刷屏 / 脏话）：照常返回提交成功，但直接丢弃不落库，后台看不到
+  if (!isNormalFeedback(message)) return jsonResp({ ok: true });
 
   const ip = request.headers.get("CF-Connecting-IP") || "";
   if (ip) {

@@ -2332,7 +2332,6 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
       if (fbSending) return;
       var msg = fbMsg.value.trim();
       if (!msg) { fbErr.textContent = "请先填写反馈内容"; fbMsg.focus(); return; }
-      if (msg.length < 2) { fbErr.textContent = "反馈内容太短啦，再多写几个字吧"; fbMsg.focus(); return; }
       if (fbHp && fbHp.value) return;
       fbSending = true;
       fbSubmit.disabled = true;
