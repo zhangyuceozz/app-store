@@ -1546,7 +1546,7 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
   var qEl = document.getElementById("q");
 
   // 上架公告关闭状态（换一期公告时改这里的日期后缀即可重新展示）
-  var UP_NOTICE_KEY = "up-notice-20261220";
+  var UP_NOTICE_KEY = "up-notice-20261222";
   var fullList = [];
 
   var qLabel = document.getElementById("q-label");
@@ -1921,10 +1921,8 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
             '<div class="up-notice" id="up-notice">' +
               '<span class="up-tag">上新公告</span>' +
               '<span class="up-text">新上架：' +
-                '<button type="button" class="up-app" data-up-app="localsend">LocalSend</button>、' +
-                '<button type="button" class="up-app" data-up-app="umi-ocr">Umi-OCR</button>' +
-                '<button type="button" class="up-app" data-up-app="koodo-reader">Koodo Reader</button>' +
-                '<button type="button" class="up-app" data-up-app="flow-launcher">Flow Launcher</button>' +
+                '<button type="button" class="up-app" data-up-app="anarlog">Anarlog</button>、' +
+                '<button type="button" class="up-app" data-up-app="jcode">jcode</button>' +
                 "，点击名称查看详情与下载。" +
               "</span>" +
               '<button class="up-close" type="button" aria-label="关闭公告">&times;</button>' +

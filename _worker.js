@@ -174,6 +174,16 @@ const MAP = {
   "RSCode-1.151.0.4-darwin-arm64.dmg": "/rokartur/rscode/releases/download/v1.151.0.4/RSCode-1.151.0.4-darwin-arm64.dmg",
   "RSCode-1.151.0.4-darwin-x64.dmg": "/rokartur/rscode/releases/download/v1.151.0.4/RSCode-1.151.0.4-darwin-x64.dmg",
   "RSCode-1.151.0.4-linux-x64.AppImage": "/rokartur/rscode/releases/download/v1.151.0.4/RSCode-1.151.0.4-linux-x64.AppImage",
+  // Anarlog v2.0.20（fastrepl，本地优先开源 AI 会议笔记，MIT，12.8k Stars）
+  "anarlog-windows-x86_64-setup.exe": "/fastrepl/anarlog/releases/download/desktop_v2.0.20/anarlog-windows-x86_64-setup.exe",
+  "anarlog-macos-aarch64.dmg": "/fastrepl/anarlog/releases/download/desktop_v2.0.20/anarlog-macos-aarch64.dmg",
+  "anarlog-macos-x86_64.dmg": "/fastrepl/anarlog/releases/download/desktop_v2.0.20/anarlog-macos-x86_64.dmg",
+  "anarlog-linux-x86_64.AppImage": "/fastrepl/anarlog/releases/download/desktop_v2.0.20/anarlog-linux-x86_64.AppImage",
+  // jcode v1.11.7（1jehuang，Rust 高性能编程 Agent，MIT，23.5k Stars）
+  "jcode-windows-x86_64.exe": "/1jehuang/jcode/releases/download/v1.11.7/jcode-windows-x86_64.exe",
+  "jcode-macos-aarch64.tar.gz": "/1jehuang/jcode/releases/download/v1.11.7/jcode-macos-aarch64.tar.gz",
+  "jcode-macos-x86_64.tar.gz": "/1jehuang/jcode/releases/download/v1.11.7/jcode-macos-x86_64.tar.gz",
+  "jcode-linux-x86_64.tar.gz": "/1jehuang/jcode/releases/download/v1.11.7/jcode-linux-x86_64.tar.gz",
 };
 
 // 把探测阶段已读出的前缀 chunks + 剩余流拼回一个完整响应
