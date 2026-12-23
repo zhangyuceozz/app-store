@@ -907,33 +907,33 @@ def main():
     existing_keys = existing_map_keys(worker_text)
     log("已上架应用数:", len(existing_ids), "今日:", DATE_STR)
 
+    # 候选池 = 热榜（日/周）+ GitHub 搜索，保证每天都有足够可选应用
     candidates = []
-    for r in trending_repos("daily") + trending_repos("weekly"):
+    for r in trending_repos("daily") + trending_repos("weekly") + search_repos():
         if r not in candidates:
             candidates.append(r)
-    # 先在热榜里找
     metas = []
     for repo in candidates:
-        if len(metas) >= 14:
+        if len(metas) >= 16:
             break
         if slugify(repo.split("/")[-1]) in existing_ids:
+            continue
+        if any(m["repo"] == repo for m in metas):
             continue
         m = evaluate_repo(repo)
         if m:
             log("候选:", repo, m["stars"], "win" if m["has_win"] else "", "mac" if m["has_mac"] else "")
             metas.append(m)
-    # 热榜不够时补充 GitHub 搜索
-    if not any(m["has_win"] for m in metas) or not any(m["has_mac"] for m in metas):
-        for repo in search_repos():
-            if len(metas) >= 24:
+    # 兜底：若候选不足 2 个或缺少某平台，再补充可用仓库
+    if len(metas) < 2 or not any(m["has_win"] for m in metas) or not any(m["has_mac"] for m in metas):
+        for repo in candidates:
+            if len(metas) >= 28:
                 break
-            if any(m["repo"] == repo for m in metas):
-                continue
-            if slugify(repo.split("/")[-1]) in existing_ids:
+            if any(m["repo"] == repo for m in metas) or slugify(repo.split("/")[-1]) in existing_ids:
                 continue
             m = evaluate_repo(repo)
             if m:
-                log("搜索候选:", repo, m["stars"], "win" if m["has_win"] else "", "mac" if m["has_mac"] else "")
+                log("兜底候选:", repo, m["stars"], "win" if m["has_win"] else "", "mac" if m["has_mac"] else "")
                 metas.append(m)
 
     selected = []
