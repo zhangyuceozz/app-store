@@ -27,7 +27,7 @@ from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TMP = pathlib.Path(tempfile.mkdtemp(prefix="autolist-"))
 GH_TOKEN = (os.environ.get("GH_API_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
-SITE_DOMAINS = ["https://zzamdh.cc.cd", "https://chovy.cc.cd", "https://ah0.cc.cd"]
+SITE_DOMAINS = ["https://zzamdh.cc.cd"]  # 三个项目共用同一个 KV 命名空间，发布一次即可全站生效
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36"}
 DRY_RUN = "--dry-run" in sys.argv
 TZ_CN = datetime.timezone(datetime.timedelta(hours=8))
@@ -597,15 +597,9 @@ def llm_copy(meta, readme_text, cats):
 
 
 def guess_display_name(readme_text, repo_name):
-    for line in (readme_text or "").splitlines():
-        m = re.match(r"^\s*#\s+(.+?)\s*$", line)
-        if m:
-            t = re.sub(r"[`*_\[\]!<>]", "", m.group(1)).strip()
-            t = re.sub(r"\s*[—|–-]\s+.*$", "", t).strip()
-            if 1 < len(t) <= 28 and not re.search(r"(http|badge|shield)", t, re.I):
-                return t
+    # 以仓库名美化为准（README 的一级标题可能是文档小节名，容易误判）
     words = [w for w in re.split(r"[-_\s]+", repo_name) if w]
-    return " ".join(w[:1].upper() + w[1:] for w in words)[:28] or repo_name
+    return " ".join((w[:1].upper() + w[1:]) if w.islower() else w for w in words)[:28] or repo_name
 
 
 def fallback_copy(meta, cats):

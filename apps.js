@@ -1235,11 +1235,11 @@ window.APPS = [
   },,
   {
     "id": "open-code-review",
-    "name": "Workspace mode",
+    "name": "Open Code Review",
     "category": "开发工具",
     "date": "2026-12-23",
-    "tagline": "Workspace mode：开发工具，60.0k+ Stars 的开源应用",
-    "description": "Workspace mode 是 alibaba 开源的开发工具应用，采用 Apache-2.0 协议，在 GitHub 已获得 60013 Stars。Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, 最新版本为 v1.15.0，提供 Windows (x64) opencodereview-windows-amd64.exe (61.3 MB)、Windows (ARM64) opencodereview-windows-arm64.exe (57.1 MB) 下载。",
+    "tagline": "阿里巴巴开源的 AI 代码评审工具，流水线 + LLM 精准行级评论",
+    "description": "Open Code Review 是阿里巴巴开源的代码评审工具（Apache-2.0，60k+ GitHub Stars），已在阿里大规模实战验证。采用混合架构：确定性流水线负责稳定检查，LLM Agent 负责语义级审查，输出精准到代码行的评论；内置多语言规则集（空指针、资源泄漏等常见问题），兼顾速度与安全。提供 Windows x64 / ARM64 可执行文件，开箱即用。",
     "icon": "apps/open-code-review/icon.webp",
     "preview": "apps/open-code-review/preview.webp",
     "downloads": [
@@ -1270,8 +1270,8 @@ window.APPS = [
     "name": "Horizon",
     "category": "游戏",
     "date": "2026-12-23",
-    "tagline": "Horizon：游戏，15.8k+ Stars 的开源应用",
-    "description": "Horizon 是 horizon-rust 开源的游戏应用，采用 NOASSERTION 协议，在 GitHub 已获得 15777 Stars。Minecraft 26.3 rewritten in Rust. 最新版本为 launcher@0.2.113，提供 Windows (x64) horizon-launcher-setup.exe (87.5 MB)、Windows (ARM64) horizon-launcher-setup-arm64.exe (73.8 MB)、macOS (Apple Silicon) horizon-launcher-macos-arm64.dmg (29.6 MB)、macOS (Intel) horizon-launcher-macos-x64.dmg (32.2 MB) 下载。",
+    "tagline": "用 Rust 重写的 Minecraft 26.3 启动器，Win / Mac 原生流畅",
+    "description": "Horizon 是 horizon-rust 用 Rust 重写的 Minecraft 26.3 启动器（15.8k+ GitHub Stars），原生性能出色。本次上架版本为 launcher 0.2.113，提供 Windows x64 安装包 / 免安装 zip，以及 macOS Apple Silicon 的 dmg / zip，选择对应系统的安装包下载安装即可。",
     "icon": "apps/horizon/icon.webp",
     "preview": "apps/horizon/preview.webp",
     "downloads": [
