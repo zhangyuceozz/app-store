@@ -153,19 +153,22 @@ def existing_map_keys(worker_text):
     return {k for k, _ in keys}
 
 
-def existing_dynamic_ids():
-    ids = set()
+def existing_dynamic_apps():
     for domain in SITE_DOMAINS:
-        try:
-            status, _, body = http(domain + "/api/dyn-apps", timeout=20, retries=2)
-            if status == 200:
-                data = json.loads(body.decode("utf-8", "ignore"))
-                for a in data.get("apps") or []:
-                    if a.get("id"):
-                        ids.add(a["id"])
-        except Exception as e:
-            log("fetch dyn apps failed", domain, e)
-    return ids
+        for attempt in range(3):
+            try:
+                status, _, body = http(domain + "/api/dyn-apps?t=%d" % int(time.time()), timeout=25, retries=2)
+                if status == 200:
+                    data = json.loads(body.decode("utf-8", "ignore"))
+                    return [a for a in (data.get("apps") or []) if isinstance(a, dict) and a.get("id")]
+            except Exception as e:
+                log("fetch dyn apps failed", domain, e)
+                time.sleep(2)
+    return []
+
+
+def existing_dynamic_ids():
+    return {a["id"] for a in existing_dynamic_apps()}
 
 
 # ---------------- 抓候选仓库 ----------------
@@ -883,19 +886,34 @@ def publish_to_sites(selected):
         payload["images"].append({"id": m["app"]["id"], "kind": "preview", "b64": base64.b64encode(m["preview_webp"]).decode("ascii")})
 
     raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    want_ids = [m["app"]["id"] for m in selected]
     ok_all = True
     for domain in SITE_DOMAINS:
-        try:
-            st, _, resp = http(
-                domain + "/api/auto-publish", method="POST",
-                headers={"Authorization": "Bearer " + jwt, "Content-Type": "application/json"},
-                data=raw, timeout=60, retries=2,
-            )
-            log("publish", domain, st, resp[:160].decode("utf-8", "ignore"))
-            if st != 200:
-                ok_all = False
-        except Exception as e:
-            log("publish fail", domain, e)
+        published = False
+        for attempt in range(3):
+            try:
+                st, _, resp = http(
+                    domain + "/api/auto-publish", method="POST",
+                    headers={"Authorization": "Bearer " + jwt, "Content-Type": "application/json"},
+                    data=raw, timeout=60, retries=2,
+                )
+                log("publish", domain, "attempt", attempt + 1, st, resp[:200].decode("utf-8", "ignore"))
+                if st == 200:
+                    # 发布后校验线上确实能看到新应用
+                    time.sleep(1.5)
+                    vst, _, vbody = http(domain + "/api/dyn-apps?t=%d" % int(time.time()), timeout=25, retries=2)
+                    if vst == 200:
+                        live_ids = {a.get("id") for a in (json.loads(vbody.decode("utf-8", "ignore")).get("apps") or [])}
+                        if all(i in live_ids for i in want_ids):
+                            published = True
+                            break
+                        log("校验未全部出现，重试发布", want_ids, live_ids)
+                    else:
+                        log("校验接口状态异常", vst)
+            except Exception as e:
+                log("publish fail", domain, "attempt", attempt + 1, e)
+            time.sleep(3)
+        if not published:
             ok_all = False
     return ok_all
 
@@ -903,9 +921,15 @@ def publish_to_sites(selected):
 def main():
     apps_text, worker_text, index_text = load_site_files()
     cats = load_categories(index_text)
-    existing_ids = existing_static_ids(apps_text) | existing_dynamic_ids()
+    dyn_apps = existing_dynamic_apps()
+    existing_ids = existing_static_ids(apps_text) | {a["id"] for a in dyn_apps}
     existing_keys = existing_map_keys(worker_text)
-    log("已上架应用数:", len(existing_ids), "今日:", DATE_STR)
+    today_done = sum(1 for a in dyn_apps if a.get("date") == DATE_STR)
+    need_count = max(0, 2 - today_done)
+    log("已上架应用数:", len(existing_ids), "今日:", DATE_STR, "今日云端已上架:", today_done)
+    if need_count == 0:
+        log("今天已自动上架满 2 个，跳过本次运行（幂等保护）")
+        return
 
     # 候选池 = 热榜（日/周）+ GitHub 搜索，保证每天都有足够可选应用
     candidates = []
@@ -942,7 +966,7 @@ def main():
     # 两轮：先按平台需求选，再兜底
     for round_idx in range(2):
         for m in metas:
-            if len(selected) >= 2:
+            if len(selected) >= need_count:
                 break
             if m["repo"] in tried:
                 continue
@@ -971,7 +995,7 @@ def main():
             if res["has_mac"]:
                 need_mac = False
             log("  OK ->", res["app"]["id"], res["app"]["name"], res["app"]["category"])
-        if len(selected) >= 2 or (selected and not need_win and not need_mac):
+        if len(selected) >= need_count or (selected and not need_win and not need_mac):
             break
         if not selected and round_idx == 0:
             # 允许只找到单平台时继续尝试

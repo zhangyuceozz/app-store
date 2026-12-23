@@ -2,7 +2,10 @@ name: Daily Auto List
 
 on:
   schedule:
-    - cron: "0 0 * * *"
+    # 北京时间 08:05 主跑；08:35、09:10 为备用补跑（脚本有幂等保护，已上架满 2 个会自动跳过）
+    - cron: "5 0 * * *"
+    - cron: "35 0 * * *"
+    - cron: "10 1 * * *"
   workflow_dispatch:
   push:
     paths:
@@ -37,7 +40,8 @@ jobs:
         env:
           GH_API_TOKEN: ${{ github.token }}
           PYTHONUNBUFFERED: "1"
-        run: python scripts/daily_list.py
+        run: |
+          python scripts/daily_list.py || (echo "首次运行失败，20 秒后重试..." && sleep 20 && python scripts/daily_list.py)
 
       - name: Syntax check site files
         run: |
