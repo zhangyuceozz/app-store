@@ -184,6 +184,14 @@ const MAP = {
   "jcode-macos-aarch64.tar.gz": "/1jehuang/jcode/releases/download/v1.11.7/jcode-macos-aarch64.tar.gz",
   "jcode-macos-x86_64.tar.gz": "/1jehuang/jcode/releases/download/v1.11.7/jcode-macos-x86_64.tar.gz",
   "jcode-linux-x86_64.tar.gz": "/1jehuang/jcode/releases/download/v1.11.7/jcode-linux-x86_64.tar.gz",
+  // Argus v0.9.2（Ray-lea，Rust + GPUI 现代 Windows 任务管理器，AGPL-3.0，32.9k Stars）
+  "Argus_0.9.2_x64-setup.exe": "/Ray-lea/Argus/releases/download/v0.9.2/Argus_0.9.2_x64-setup.exe",
+  "Argus_0.9.2_arm64-setup.exe": "/Ray-lea/Argus/releases/download/v0.9.2/Argus_0.9.2_arm64-setup.exe",
+  // Rusty Teams v0.11.0（danieldaeschle，Rust 原生微软 Teams 客户端，MIT，3.8k Stars）
+  "rusty-teams-0.11.0-windows-amd64.exe": "/danieldaeschle/rusty-teams/releases/download/v0.11.0/rusty-teams-0.11.0-windows-amd64.exe",
+  "rusty-teams-0.11.0-windows-arm64.exe": "/danieldaeschle/rusty-teams/releases/download/v0.11.0/rusty-teams-0.11.0-windows-arm64.exe",
+  "rusty-teams-0.11.0-macos-arm64.zip": "/danieldaeschle/rusty-teams/releases/download/v0.11.0/rusty-teams-0.11.0-macos-arm64.zip",
+  "rusty-teams-0.11.0-linux-x86_64.AppImage": "/danieldaeschle/rusty-teams/releases/download/v0.11.0/rusty-teams-0.11.0-linux-x86_64.AppImage",
 };
 
 // 把探测阶段已读出的前缀 chunks + 剩余流拼回一个完整响应
