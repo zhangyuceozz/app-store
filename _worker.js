@@ -1045,7 +1045,202 @@ async function handleApi(request, env, url, ctx) {
     return jsonResp({ ok: true, total: stats.total, apps, likes: stats.likes || {}, rating: stats.rating || normRating(null) });
   }
 
+  if (p === "/api/up-notice") {
+    if (request.method !== "GET") return jsonResp({ ok: false, error: "Method Not Allowed" }, 405);
+    if (!env.KV) return jsonResp({ ok: true });
+    try {
+      const raw = await env.KV.get("dyn:notice");
+      if (!raw) return jsonResp({ ok: true });
+      const n = JSON.parse(raw);
+      return jsonResp({ ok: true, key: n.key || "", items: Array.isArray(n.items) ? n.items : [] });
+    } catch (e) {
+      return jsonResp({ ok: true });
+    }
+  }
+
+  if (p === "/api/dyn-apps") {
+    if (request.method !== "GET") return jsonResp({ ok: false, error: "Method Not Allowed" }, 405);
+    if (!env.KV) return jsonResp({ ok: true, apps: [] });
+    try {
+      const raw = await env.KV.get("dyn:apps");
+      return jsonResp({ ok: true, apps: raw ? JSON.parse(raw) : [] });
+    } catch (e) {
+      return jsonResp({ ok: true, apps: [] });
+    }
+  }
+
+  if (p === "/api/auto-publish") {
+    if (request.method !== "POST") return jsonResp({ ok: false, error: "Method Not Allowed" }, 405);
+    return handleAutoPublish(request, env);
+  }
+
   return jsonResp({ ok: false, error: "Not Found" }, 404);
+}
+
+// ============ 云端自动上架（GitHub Actions OIDC 鉴权 + KV 动态数据） ============
+const GH_OIDC_ISSUER_JWKS = "https://token.actions.githubusercontent.com/.well-known/jwks";
+const AUTO_PUBLISH_AUD = "appstore-autopublish";
+const AUTO_PUBLISH_REPO = "zhangyuceozz/app-store";
+
+function b64urlToBytes(s) {
+  const pad = "=".repeat((4 - (s.length % 4)) % 4);
+  const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/") + pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function verifyGitHubOIDC(token, opts) {
+  try {
+    const parts = String(token || "").split(".");
+    if (parts.length !== 3) return null;
+    const header = JSON.parse(new TextDecoder().decode(b64urlToBytes(parts[0])));
+    const payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(parts[1])));
+    if (!header || header.alg !== "RS256" || !header.kid) return null;
+    let jwks = opts && opts.jwks;
+    if (!jwks) {
+      const res = await fetch(GH_OIDC_ISSUER_JWKS, { cf: { cacheTtl: 300 } });
+      if (!res.ok) return null;
+      jwks = await res.json();
+    }
+    const jwk = (jwks.keys || []).find((k) => k.kid === header.kid && k.kty === "RSA");
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey(
+      "jwk",
+      { kty: jwk.kty, n: jwk.n, e: jwk.e },
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+    const data = new TextEncoder().encode(parts[0] + "." + parts[1]);
+    const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64urlToBytes(parts[2]), data);
+    if (!ok) return null;
+    const now = Math.floor(Date.now() / 1000);
+    if (payload.exp && payload.exp < now - 120) return null;
+    if (payload.nbf && payload.nbf > now + 120) return null;
+    const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+    if (aud.indexOf(AUTO_PUBLISH_AUD) === -1) return null;
+    if (payload.repository !== AUTO_PUBLISH_REPO) return null;
+    if (payload.ref !== "refs/heads/main") return null;
+    if (["schedule", "workflow_dispatch", "push"].indexOf(String(payload.event_name || "")) === -1) return null;
+    return payload;
+  } catch (e) {
+    return null;
+  }
+}
+
+function cleanStr(v, max) {
+  return String(v == null ? "" : v).slice(0, max);
+}
+
+async function handleAutoPublish(request, env) {
+  if (!env.KV) return jsonResp({ ok: false, error: "服务暂时不可用" }, 503);
+  const auth = request.headers.get("Authorization") || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  const claims = await verifyGitHubOIDC(token);
+  if (!claims) return jsonResp({ ok: false, error: "未授权" }, 401);
+  let body = null;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return jsonResp({ ok: false, error: "请求格式不正确" }, 400);
+  }
+  if (!body || typeof body !== "object") return jsonResp({ ok: false, error: "请求格式不正确" }, 400);
+
+  let curApps = [];
+  try {
+    curApps = JSON.parse((await env.KV.get("dyn:apps")) || "[]");
+    if (!Array.isArray(curApps)) curApps = [];
+  } catch (e) {
+    curApps = [];
+  }
+
+  const appsIn = Array.isArray(body.apps) ? body.apps : [];
+  const added = [];
+  for (let i = 0; i < appsIn.length && i < 10; i++) {
+    const a = appsIn[i];
+    if (!a || typeof a !== "object") continue;
+    const id = cleanStr(a.id, 64);
+    if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(id)) continue;
+    const downloads = (Array.isArray(a.downloads) ? a.downloads : []).slice(0, 8).map((d) => ({
+      platform: cleanStr(d && d.platform, 60),
+      file: cleanStr(d && d.file, 300),
+      size: cleanStr(d && d.size, 20),
+    })).filter((d) => d.file.indexOf("/dl/apps/" + id + "/download/") === 0);
+    if (!downloads.length) continue;
+    const entry = {
+      id: id,
+      name: cleanStr(a.name, 60) || id,
+      category: cleanStr(a.category, 20) || "实用工具",
+      date: cleanStr(a.date, 10),
+      tagline: cleanStr(a.tagline, 120),
+      description: cleanStr(a.description, 1500),
+      icon: "apps/" + id + "/icon.webp",
+      preview: "apps/" + id + "/preview.webp",
+      downloads: downloads,
+      install: (Array.isArray(a.install) ? a.install : []).slice(0, 8).map((s) => cleanStr(s, 300)),
+      usage: (Array.isArray(a.usage) ? a.usage : []).slice(0, 8).map((s) => cleanStr(s, 300)),
+    };
+    curApps = curApps.filter((x) => x && x.id !== id);
+    curApps.push(entry);
+    added.push(id);
+  }
+  if (curApps.length > 300) curApps = curApps.slice(curApps.length - 300);
+  await env.KV.put("dyn:apps", JSON.stringify(curApps));
+
+  const mapIn = body.map && typeof body.map === "object" ? body.map : {};
+  if (Object.keys(mapIn).length) {
+    let curMap = {};
+    try {
+      curMap = JSON.parse((await env.KV.get("dyn:map")) || "{}");
+      if (!curMap || typeof curMap !== "object") curMap = {};
+    } catch (e) {
+      curMap = {};
+    }
+    Object.keys(mapIn).slice(0, 30).forEach((k) => {
+      if (!/^[A-Za-z0-9._+\- ]{1,140}$/.test(k)) return;
+      const v = String(mapIn[k] || "");
+      if (!/^(https?:\/\/|\/)[^\s]+$/.test(v)) return;
+      curMap[k] = v;
+    });
+    if (Object.keys(curMap).length > 400) {
+      const keys = Object.keys(curMap);
+      const trimmed = {};
+      keys.slice(keys.length - 400).forEach((k) => { trimmed[k] = curMap[k]; });
+      curMap = trimmed;
+    }
+    await env.KV.put("dyn:map", JSON.stringify(curMap));
+  }
+
+  const images = Array.isArray(body.images) ? body.images : [];
+  for (let i = 0; i < images.length && i < 20; i++) {
+    const img = images[i] || {};
+    const id = cleanStr(img.id, 64);
+    const kind = img.kind === "icon" ? "icon" : (img.kind === "preview" ? "preview" : "");
+    if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(id) || !kind) continue;
+    const b64 = String(img.b64 || "");
+    if (!b64 || b64.length > 8000000) continue;
+    try {
+      const bytes = b64urlToBytes(b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
+      await env.KV.put("dyn:img:" + id + ":" + kind, bytes.buffer);
+    } catch (e) {}
+  }
+
+  const notice = body.notice;
+  if (notice && typeof notice === "object" && Array.isArray(notice.items)) {
+    const items = notice.items.slice(0, 6).map((it) => ({
+      id: cleanStr(it && it.id, 64),
+      name: cleanStr(it && it.name, 60),
+    })).filter((it) => /^[a-z0-9][a-z0-9-]{1,62}$/.test(it.id) && it.name);
+    if (items.length) {
+      await env.KV.put("dyn:notice", JSON.stringify({
+        key: cleanStr(notice.key, 40) || "up-notice",
+        items: items,
+      }));
+    }
+  }
+
+  return jsonResp({ ok: true, added: added, total: curApps.length });
 }
 
 export default {
@@ -1055,6 +1250,58 @@ export default {
     // 旧管理后台地址 → 新地址 /78
     if (url.pathname === "/admin" || url.pathname === "/admin.html") {
       return Response.redirect(url.origin + "/78" + url.search, 302);
+    }
+
+    // 云端自动上架渲染：把 KV 里的动态应用合并进 /apps.js
+    if (url.pathname === "/apps.js" && request.method === "GET") {
+      if (env.KV) {
+        try {
+          const raw = await env.KV.get("dyn:apps");
+          const dynApps = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(dynApps) && dynApps.length) {
+            const assetResp = await env.ASSETS.fetch(request);
+            if (assetResp.ok) {
+              let text = await assetResp.text();
+              const staticIds = new Set();
+              const idRe = /id:\s*"([^"]+)"/g;
+              let mm;
+              while ((mm = idRe.exec(text))) staticIds.add(mm[1]);
+              const extra = dynApps.filter((a) => a && a.id && !staticIds.has(a.id));
+              const idx = text.lastIndexOf("];");
+              if (extra.length && idx !== -1) {
+                text = text.slice(0, idx) + ",\n" + extra.map((a) => JSON.stringify(a)).join(",\n") + "\n];" + text.slice(idx + 2);
+                return new Response(text, {
+                  status: 200,
+                  headers: {
+                    "Content-Type": "application/javascript; charset=utf-8",
+                    "Cache-Control": "no-store",
+                    "X-Content-Type-Options": "nosniff",
+                  },
+                });
+              }
+            }
+          }
+        } catch (e) {}
+      }
+      return env.ASSETS.fetch(request);
+    }
+
+    // 云端自动上架应用的图标 / 预览图从 KV 读取
+    const dynImg = url.pathname.match(/^\/apps\/([a-z0-9][a-z0-9-]{1,62})\/(icon|preview)\.webp$/);
+    if (dynImg && request.method === "GET" && env.KV) {
+      try {
+        const buf = await env.KV.get("dyn:img:" + dynImg[1] + ":" + dynImg[2], "arrayBuffer");
+        if (buf) {
+          return new Response(buf, {
+            status: 200,
+            headers: {
+              "Content-Type": "image/webp",
+              "Cache-Control": "public, max-age=86400",
+              "X-Content-Type-Options": "nosniff",
+            },
+          });
+        }
+      } catch (e) {}
     }
 
     // /api/ → 动态数据接口
@@ -1070,7 +1317,13 @@ export default {
         return new Response("Not Found", { status: 404 });
       }
       const fname = path.split("/").pop();
-      const upstreamPath = MAP[fname];
+      let upstreamPath = MAP[fname];
+      if (!upstreamPath && env.KV) {
+        try {
+          const dynMap = JSON.parse((await env.KV.get("dyn:map")) || "{}");
+          if (dynMap && typeof dynMap === "object") upstreamPath = dynMap[fname];
+        } catch (e) {}
+      }
       if (!upstreamPath) {
         return new Response("Not Found", { status: 404 });
       }
