@@ -184,7 +184,7 @@ window.APPS = [
     date: "2026-11-01",
     tagline: "让 Claude Code / Codex 等 AI 代理操作你的真实 iPhone",
     description: "iPhone-use 是一个开源 macOS CLI，让 Claude Code、Codex、Cursor、TRAE 等 AI 代码代理**看得到、摸得到**你的真实 iPhone。CLI 运行在 Mac 上，iPhone 插 USB + 信任 + 开发者模式 + 解锁。AI 代理发命令：截屏、点按钮、滑动、输入文字，iPhone-use 用 Apple 原生 HID/XCTest 执行动作，返回新截图让代理检查结果。支持标准模式（HID，无需 Xcode 签名）和 Runner 模式（XCTest，可操作 accessibility 元素）。MIT 协议，Swift 6 原生，不依赖 Node/Python/WebDriverAgent。",
-    icon: "apps/iphone-use/icon.webp",
+    icon: "apps/iphone-use/icon.webp?v=2",
     preview: "apps/iphone-use/preview.webp",
     downloads: [
       { platform: "macOS (Apple Silicon)", file: "/dl/apps/iphone-use/download/iphone-use-0.6.1-macos-arm64.tar.gz", size: "—" },
@@ -1240,7 +1240,7 @@ window.APPS = [
     "date": "2026-12-23",
     "tagline": "阿里巴巴开源的 AI 代码评审工具，流水线 + LLM 精准行级评论",
     "description": "Open Code Review 是阿里巴巴开源的代码评审工具（Apache-2.0，60k+ GitHub Stars），已在阿里大规模实战验证。采用混合架构：确定性流水线负责稳定检查，LLM Agent 负责语义级审查，输出精准到代码行的评论；内置多语言规则集（空指针、资源泄漏等常见问题），兼顾速度与安全。提供 Windows x64 / ARM64 可执行文件，开箱即用。",
-    "icon": "apps/open-code-review/icon.webp",
+    "icon": "apps/open-code-review/icon.webp?v=2",
     "preview": "apps/open-code-review/preview.webp",
     "downloads": [
       {
