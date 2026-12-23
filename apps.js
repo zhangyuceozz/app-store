@@ -1232,5 +1232,80 @@ window.APPS = [
       "按 Ctrl+Shift+Enter 可定时发送消息，草稿在应用重启后保留。",
       "按 Ctrl+. 查看全部 Teams 快捷键；可在设置里切换主题、通知和聊天文件夹。",
     ],
+  },,
+  {
+    "id": "open-code-review",
+    "name": "Workspace mode",
+    "category": "开发工具",
+    "date": "2026-12-23",
+    "tagline": "Workspace mode：开发工具，60.0k+ Stars 的开源应用",
+    "description": "Workspace mode 是 alibaba 开源的开发工具应用，采用 Apache-2.0 协议，在 GitHub 已获得 60013 Stars。Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, 最新版本为 v1.15.0，提供 Windows (x64) opencodereview-windows-amd64.exe (61.3 MB)、Windows (ARM64) opencodereview-windows-arm64.exe (57.1 MB) 下载。",
+    "icon": "apps/open-code-review/icon.webp",
+    "preview": "apps/open-code-review/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/open-code-review/download/opencodereview-windows-amd64.exe",
+        "size": "61.3 MB"
+      },
+      {
+        "platform": "Windows (ARM64)",
+        "file": "/dl/apps/open-code-review/download/opencodereview-windows-arm64.exe",
+        "size": "57.1 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 opencodereview-windows-amd64.exe（61.3 MB）安装或解压运行。",
+      "Windows (ARM64)：下载 opencodereview-windows-arm64.exe（57.1 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Workspace mode 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
   },
+  {
+    "id": "horizon",
+    "name": "Horizon",
+    "category": "游戏",
+    "date": "2026-12-23",
+    "tagline": "Horizon：游戏，15.8k+ Stars 的开源应用",
+    "description": "Horizon 是 horizon-rust 开源的游戏应用，采用 NOASSERTION 协议，在 GitHub 已获得 15777 Stars。Minecraft 26.3 rewritten in Rust. 最新版本为 launcher@0.2.113，提供 Windows (x64) horizon-launcher-setup.exe (87.5 MB)、Windows (ARM64) horizon-launcher-setup-arm64.exe (73.8 MB)、macOS (Apple Silicon) horizon-launcher-macos-arm64.dmg (29.6 MB)、macOS (Intel) horizon-launcher-macos-x64.dmg (32.2 MB) 下载。",
+    "icon": "apps/horizon/icon.webp",
+    "preview": "apps/horizon/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/horizon/download/horizon-launcher-setup.exe",
+        "size": "87.5 MB"
+      },
+      {
+        "platform": "Windows (ARM64)",
+        "file": "/dl/apps/horizon/download/horizon-launcher-setup-arm64.exe",
+        "size": "73.8 MB"
+      },
+      {
+        "platform": "macOS (Apple Silicon)",
+        "file": "/dl/apps/horizon/download/horizon-launcher-macos-arm64.dmg",
+        "size": "29.6 MB"
+      },
+      {
+        "platform": "macOS (Intel)",
+        "file": "/dl/apps/horizon/download/horizon-launcher-macos-x64.dmg",
+        "size": "32.2 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 horizon-launcher-setup.exe（87.5 MB）安装或解压运行。",
+      "Windows (ARM64)：下载 horizon-launcher-setup-arm64.exe（73.8 MB）安装或解压运行。",
+      "macOS (Apple Silicon)：下载 horizon-launcher-macos-arm64.dmg（29.6 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Horizon 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
+  }
 ];

@@ -192,6 +192,14 @@ const MAP = {
   "rusty-teams-0.11.0-windows-arm64.exe": "/danieldaeschle/rusty-teams/releases/download/v0.11.0/rusty-teams-0.11.0-windows-arm64.exe",
   "rusty-teams-0.11.0-macos-arm64.zip": "/danieldaeschle/rusty-teams/releases/download/v0.11.0/rusty-teams-0.11.0-macos-arm64.zip",
   "rusty-teams-0.11.0-linux-x86_64.AppImage": "/danieldaeschle/rusty-teams/releases/download/v0.11.0/rusty-teams-0.11.0-linux-x86_64.AppImage",
+  // Workspace mode v1.15.0（云端自动上架 2026-12-23）
+  "opencodereview-windows-amd64.exe": "/alibaba/open-code-review/releases/download/v1.15.0/opencodereview-windows-amd64.exe",
+  "opencodereview-windows-arm64.exe": "/alibaba/open-code-review/releases/download/v1.15.0/opencodereview-windows-arm64.exe",
+  // Horizon launcher@0.2.113（云端自动上架 2026-12-23）
+  "horizon-launcher-setup.exe": "/horizon-rust/horizon/releases/download/launcher%400.2.113/horizon-launcher-setup.exe",
+  "horizon-launcher-setup-arm64.exe": "/horizon-rust/horizon/releases/download/launcher%400.2.113/horizon-launcher-setup-arm64.exe",
+  "horizon-launcher-macos-arm64.dmg": "/horizon-rust/horizon/releases/download/launcher%400.2.113/horizon-launcher-macos-arm64.dmg",
+  "horizon-launcher-macos-x64.dmg": "/horizon-rust/horizon/releases/download/launcher%400.2.113/horizon-launcher-macos-x64.dmg",
 };
 
 // 把探测阶段已读出的前缀 chunks + 剩余流拼回一个完整响应

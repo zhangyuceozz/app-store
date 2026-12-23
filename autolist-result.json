@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-23",
+  "apps": [
+    {
+      "id": "open-code-review",
+      "name": "Workspace mode",
+      "category": "开发工具",
+      "tagline": "Workspace mode：开发工具，60.0k+ Stars 的开源应用",
+      "downloads": [
+        "Windows (x64)",
+        "Windows (ARM64)"
+      ]
+    },
+    {
+      "id": "horizon",
+      "name": "Horizon",
+      "category": "游戏",
+      "tagline": "Horizon：游戏，15.8k+ Stars 的开源应用",
+      "downloads": [
+        "Windows (x64)",
+        "Windows (ARM64)",
+        "macOS (Apple Silicon)",
+        "macOS (Intel)"
+      ]
+    }
+  ],
+  "publish_ok": false,
+  "images": [
+    {
+      "repo": "alibaba/open-code-review",
+      "ok": 83,
+      "fail": 0
+    },
+    {
+      "repo": "horizon-rust/horizon",
+      "ok": 278,
+      "fail": 0
+    }
+  ]
+}
