@@ -1614,6 +1614,7 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
 
   // 只上架真正有安装包的软件：downloads 里 file 为空的（只有 pip / docker / 官网说明）一律不展示
   function hasFile(a) {
+    if (!a) return false;
     return (a.downloads || []).some(function (d) {
       return d && String(d.file || "").trim() !== "";
     });

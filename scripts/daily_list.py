@@ -140,7 +140,7 @@ def load_site_files():
 
 
 def existing_static_ids(apps_text):
-    return set(re.findall(r'id:\s*"([^"]+)"', apps_text))
+    return set(re.findall(r'"?(?:id)"?\s*:\s*"([^"]+)"', apps_text))
 
 
 def existing_map_keys(worker_text):
@@ -830,8 +830,9 @@ def update_repo_files(selected):
         s = "\n".join("  " + line for line in s.splitlines())
         apps_json_blocks.append(s)
     idx = apps_text.rfind("];")
-    if idx != -1:
-        apps_text = apps_text[:idx].rstrip() + ",\n" + ",\n".join(apps_json_blocks) + "\n];" + apps_text[idx + 2:]
+    if idx != -1 and apps_json_blocks:
+        head = apps_text[:idx].rstrip().rstrip(",").rstrip()
+        apps_text = head + ",\n" + ",\n".join(apps_json_blocks) + "\n];" + apps_text[idx + 2:]
 
     map_lines = []
     for m in selected:

@@ -1267,13 +1267,19 @@ export default {
             if (assetResp.ok) {
               let text = await assetResp.text();
               const staticIds = new Set();
-              const idRe = /id:\s*"([^"]+)"/g;
+              const idRe = /"?id"?\s*:\s*"([^"]+)"/g;
               let mm;
               while ((mm = idRe.exec(text))) staticIds.add(mm[1]);
-              const extra = dynApps.filter((a) => a && a.id && !staticIds.has(a.id));
+              const seenDyn = new Set();
+              const extra = dynApps.filter((a) => {
+                if (!a || !a.id || staticIds.has(a.id) || seenDyn.has(a.id)) return false;
+                seenDyn.add(a.id);
+                return true;
+              });
               const idx = text.lastIndexOf("];");
               if (extra.length && idx !== -1) {
-                text = text.slice(0, idx) + ",\n" + extra.map((a) => JSON.stringify(a)).join(",\n") + "\n];" + text.slice(idx + 2);
+                const head = text.slice(0, idx).replace(/[\s,]+$/, "");
+                text = head + ",\n" + extra.map((a) => JSON.stringify(a)).join(",\n") + "\n];" + text.slice(idx + 2);
                 return new Response(text, {
                   status: 200,
                   headers: {

@@ -1232,7 +1232,7 @@ window.APPS = [
       "按 Ctrl+Shift+Enter 可定时发送消息，草稿在应用重启后保留。",
       "按 Ctrl+. 查看全部 Teams 快捷键；可在设置里切换主题、通知和聊天文件夹。",
     ],
-  },,
+  },
   {
     "id": "open-code-review",
     "name": "Open Code Review",
