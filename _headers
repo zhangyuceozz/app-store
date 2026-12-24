@@ -27,17 +27,6 @@
 /78
   Cache-Control: no-store
 
-# 彩蛋页面
-/Delta
-  Cache-Control: no-store
-  X-Robots-Tag: noindex, nofollow
-/Delta.html
-  Cache-Control: no-store
-  X-Robots-Tag: noindex, nofollow
-/Delta.png
-  Cache-Control: public, max-age=86400
-  X-Robots-Tag: noindex, nofollow
-
 # API — 不缓存
 /api/*
   Cache-Control: no-store
