@@ -1309,67 +1309,84 @@ window.APPS = [
     ]
   },
   {
-    "id": "decepticon",
-    "name": "Decepticon",
-    "category": "开发工具",
+    "id": "rustyfiles",
+    "name": "RustyFiles",
+    "category": "系统工具",
     "date": "2026-12-24",
-    "tagline": "Decepticon：开发工具，23.3k+ Stars 的开源应用",
-    "description": "Decepticon 是 BitterSecurity 开源的开发工具应用，采用 Apache-2.0 协议，在 GitHub 已获得 23260 Stars。Autonomous Hacking Agent for Red Team 最新版本为 v2.2.2，提供 Windows (x64) decepticon-windows-amd64.exe (13.0 MB)、Windows (ARM64) decepticon-windows-arm64.exe (12.0 MB) 下载。",
-    "icon": "apps/decepticon/icon.webp",
-    "preview": "apps/decepticon/preview.webp",
+    "tagline": "Rust 编写的极速文件管理器，标签页、双窗格、压缩包即文件夹",
+    "description": "RustyFiles 是 gelenmedya 用 Rust 从零编写的极速文件管理器（MIT，20k+ GitHub Stars），支持 Windows 与 macOS。它在界面线程之外处理列表、图标、缩略图与复制：打开含 10 万个文件的文件夹约 0.1 秒，复制 1 万个小文件比系统资源管理器快约 17 倍，解压 RAR 比官方 UnRAR 快约 10 倍。内置标签页、双窗格、批量重命名、撤销、即时名称搜索、像文件夹一样打开的压缩包和按 Space 快速预览；无账户、无广告、不向任何地方发送数据。",
+    "icon": "apps/rustyfiles/icon.webp",
+    "preview": "apps/rustyfiles/preview.webp",
     "downloads": [
       {
         "platform": "Windows (x64)",
-        "file": "/dl/apps/decepticon/download/decepticon-windows-amd64.exe",
-        "size": "13.0 MB"
+        "file": "/dl/apps/rustyfiles/download/rustyfiles-win-Setup.exe",
+        "size": "52.9 MB"
       },
       {
         "platform": "Windows (ARM64)",
-        "file": "/dl/apps/decepticon/download/decepticon-windows-arm64.exe",
-        "size": "12.0 MB"
+        "file": "/dl/apps/rustyfiles/download/rustyfiles-win-arm64-Setup.exe",
+        "size": "49.7 MB"
+      },
+      {
+        "platform": "macOS (Apple Silicon)",
+        "file": "/dl/apps/rustyfiles/download/rustyfiles-mac-arm64.dmg",
+        "size": "20.4 MB"
+      },
+      {
+        "platform": "macOS (Intel)",
+        "file": "/dl/apps/rustyfiles/download/rustyfiles-mac.dmg",
+        "size": "20.4 MB"
       }
     ],
     "install": [
-      "Windows (x64)：下载 decepticon-windows-amd64.exe（13.0 MB）安装或解压运行。",
-      "Windows (ARM64)：下载 decepticon-windows-arm64.exe（12.0 MB）安装或解压运行。",
+      "Windows (x64)：下载 rustyfiles-win-Setup.exe（52.9 MB）双击安装；ARM64 设备选择 arm64 版。",
+      "macOS：下载对应 dmg（Apple Silicon 选 mac-arm64，Intel 选 mac）打开后把 RustyFiles 拖进 Applications。",
       "首次打开如遇系统安全提示，按官方说明允许运行。"
     ],
     "usage": [
-      "打开 Decepticon 后按界面引导完成初始设置。",
-      "详细功能与使用说明可参考项目 README。",
-      "遇到问题可到项目 GitHub Issues 反馈。"
+      "标签页 + 双窗格：左右对照浏览、复制和移动文件。",
+      "压缩包直接像文件夹一样打开，按 Space 快速预览文件。",
+      "名称索引即时搜索，支持批量重命名与撤销。",
+      "自研复制引擎在后台运行，大文件夹和网络共享也不卡界面。"
     ]
   },
   {
-    "id": "pake",
-    "name": "Pake",
-    "category": "桌面美化",
+    "id": "readest",
+    "name": "Readest",
+    "category": "实用工具",
     "date": "2026-12-24",
-    "tagline": "Pake：桌面美化，64.7k+ Stars 的开源应用",
-    "description": "Pake 是 tw93 开源的桌面美化应用，采用 GPL-3.0 协议，在 GitHub 已获得 64696 Stars。Turn any website into a lightweight desktop app with one command, on macOS, Windows and Linux. 最新版本为 V3.23.0，提供 Windows (x64) ChatGPT_x64.msi (3.8 MB)、macOS ChatGPT.dmg (10.9 MB) 下载。",
-    "icon": "apps/pake/icon.webp",
-    "preview": "apps/pake/preview.webp",
+    "tagline": "现代开源电子书阅读器，多格式支持、双栏对照与全文搜索",
+    "description": "Readest 是 readest 开源的现代电子书阅读器（AGPL-3.0，27k+ GitHub Stars），用 Tauri 2 构建，支持 Windows、macOS、Linux、Android、iOS 与网页版。支持 EPUB、PDF、MOBI、AZW3、FB2、CBZ、TXT、HTML、Markdown 等格式，提供滚动/翻页两种阅读模式、全文搜索、划线高亮、书签与笔记、内置词典与维基百科查询、双栏平行阅读、字体与主题自定义，以及代码语法高亮。",
+    "icon": "apps/readest/icon.webp",
+    "preview": "apps/readest/preview.webp",
     "downloads": [
       {
         "platform": "Windows (x64)",
-        "file": "/dl/apps/pake/download/ChatGPT_x64.msi",
-        "size": "3.8 MB"
+        "file": "/dl/apps/readest/download/Readest_0.12.26_x64-portable.exe",
+        "size": "94.2 MB"
       },
       {
-        "platform": "macOS",
-        "file": "/dl/apps/pake/download/ChatGPT.dmg",
-        "size": "10.9 MB"
+        "platform": "Windows (ARM64)",
+        "file": "/dl/apps/readest/download/Readest_0.12.26_arm64-portable.exe",
+        "size": "85.2 MB"
+      },
+      {
+        "platform": "macOS (Universal)",
+        "file": "/dl/apps/readest/download/Readest_0.12.26_universal.dmg",
+        "size": "69.1 MB"
       }
     ],
     "install": [
-      "Windows (x64)：下载 ChatGPT_x64.msi（3.8 MB）安装或解压运行。",
-      "macOS：下载 ChatGPT.dmg（10.9 MB）安装或解压运行。",
-      "首次打开如遇系统安全提示，按官方说明允许运行。"
+      "Windows (x64)：下载 Readest_0.12.26_x64-portable.exe（94.2 MB）直接运行；ARM64 设备选择 arm64 版。",
+      "macOS (Universal)：下载 Readest_0.12.26_universal.dmg（69.1 MB）打开后把 Readest 拖进 Applications。",
+      "Windows 若无法启动，请确认系统已安装 Microsoft Edge WebView2 Runtime。"
     ],
     "usage": [
-      "打开 Pake 后按界面引导完成初始设置。",
-      "详细功能与使用说明可参考项目 README。",
-      "遇到问题可到项目 GitHub Issues 反馈。"
+      "导入本地电子书后可在滚动与翻页两种阅读模式间切换。",
+      "选中文字即可高亮、写笔记、查词典或打开维基百科。",
+      "支持双栏平行阅读，两本书或文档左右对照。",
+      "在设置里自定义字体、布局、主题配色和快捷键。"
     ]
   }
 ];

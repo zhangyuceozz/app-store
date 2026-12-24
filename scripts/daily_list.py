@@ -651,6 +651,7 @@ def evaluate_repo(repo_full):
         "framework", "sdk", "library", "static site generator", "command-line", "command line",
         "cli tool", "programming language", "runtime", "toolkit", "cross-platform desktop apps",
         "chromedriver", "geckodriver", "package manager", "web server", "http server",
+        "hacking", "red team", "with one command", "agent harness", "tui", "mcp server",
     )
     if any(w in desc_low for w in BAD_WORDS) or any(w in repo_low for w in ("chromedriver", "geckodriver")):
         return None

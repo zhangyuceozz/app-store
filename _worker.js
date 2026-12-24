@@ -196,12 +196,15 @@ const MAP = {
   "opencodereview-windows-amd64.exe": "/alibaba/open-code-review/releases/download/v1.15.0/opencodereview-windows-amd64.exe",
   "opencodereview-windows-arm64.exe": "/alibaba/open-code-review/releases/download/v1.15.0/opencodereview-windows-arm64.exe",
   // Horizon latest（云端自动上架 2026-12-23）
-  // Decepticon v2.2.2（云端自动上架 2026-12-24）
-  "decepticon-windows-amd64.exe": "/BitterSecurity/Decepticon/releases/download/v2.2.2/decepticon-windows-amd64.exe",
-  "decepticon-windows-arm64.exe": "/BitterSecurity/Decepticon/releases/download/v2.2.2/decepticon-windows-arm64.exe",
-  // Pake V3.23.0（云端自动上架 2026-12-24）
-  "ChatGPT_x64.msi": "/tw93/Pake/releases/download/V3.23.0/ChatGPT_x64.msi",
-  "ChatGPT.dmg": "/tw93/Pake/releases/download/V3.23.0/ChatGPT.dmg",
+  // RustyFiles v1.3.3（云端自动上架 2026-12-24）
+  "rustyfiles-win-Setup.exe": "/gelenmedya/rustyfiles/releases/download/v1.3.3/rustyfiles-win-Setup.exe",
+  "rustyfiles-win-arm64-Setup.exe": "/gelenmedya/rustyfiles/releases/download/v1.3.3/rustyfiles-win-arm64-Setup.exe",
+  "rustyfiles-mac-arm64.dmg": "/gelenmedya/rustyfiles/releases/download/v1.3.3/rustyfiles-mac-arm64.dmg",
+  "rustyfiles-mac.dmg": "/gelenmedya/rustyfiles/releases/download/v1.3.3/rustyfiles-mac.dmg",
+  // Readest v0.12.26（云端自动上架 2026-12-24）
+  "Readest_0.12.26_x64-portable.exe": "/readest/readest/releases/download/v0.12.26/Readest_0.12.26_x64-portable.exe",
+  "Readest_0.12.26_arm64-portable.exe": "/readest/readest/releases/download/v0.12.26/Readest_0.12.26_arm64-portable.exe",
+  "Readest_0.12.26_universal.dmg": "/readest/readest/releases/download/v0.12.26/Readest_0.12.26_universal.dmg",
 };
 
 // 把探测阶段已读出的前缀 chunks + 剩余流拼回一个完整响应
