@@ -1388,5 +1388,86 @@ window.APPS = [
       "支持双栏平行阅读，两本书或文档左右对照。",
       "在设置里自定义字体、布局、主题配色和快捷键。"
     ]
+  },
+  {
+    "id": "t3code",
+    "name": "T3code",
+    "category": "开发工具",
+    "date": "2026-12-25",
+    "tagline": "T3code：开发工具，110.8k+ Stars 的开源应用",
+    "description": "T3code 是 pingdotgg 开源的开发工具应用，采用 MIT 协议，在 GitHub 已获得 110801 Stars。The best way to control Claude Code, Codex and more from any computer or phone 最新版本为 v0.1.18-nightly.20261224.6733，提供 Windows (x64) T3-Code-0.1.18-nightly.20261224.6733-x64.exe (417 MB)、Windows (ARM64) T3-Code-0.1.18-nightly.20261224.6733-arm64.exe (384 MB)、macOS (Apple Silicon) T3-Code-0.1.18-nightly.20261224.6733-arm64.dmg (245 MB)、macOS (Intel) T3-Code-0.1.18-nightly.20261224.6733-x64.dmg (241 MB) 下载。",
+    "icon": "apps/t3code/icon.webp",
+    "preview": "apps/t3code/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/t3code/download/T3-Code-0.1.18-nightly.20261224.6733-x64.exe",
+        "size": "417 MB"
+      },
+      {
+        "platform": "Windows (ARM64)",
+        "file": "/dl/apps/t3code/download/T3-Code-0.1.18-nightly.20261224.6733-arm64.exe",
+        "size": "384 MB"
+      },
+      {
+        "platform": "macOS (Apple Silicon)",
+        "file": "/dl/apps/t3code/download/T3-Code-0.1.18-nightly.20261224.6733-arm64.dmg",
+        "size": "245 MB"
+      },
+      {
+        "platform": "macOS (Intel)",
+        "file": "/dl/apps/t3code/download/T3-Code-0.1.18-nightly.20261224.6733-x64.dmg",
+        "size": "241 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 T3-Code-0.1.18-nightly.20261224.6733-x64.exe（417 MB）安装或解压运行。",
+      "Windows (ARM64)：下载 T3-Code-0.1.18-nightly.20261224.6733-arm64.exe（384 MB）安装或解压运行。",
+      "macOS (Apple Silicon)：下载 T3-Code-0.1.18-nightly.20261224.6733-arm64.dmg（245 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 T3code 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
+  },
+  {
+    "id": "spotube",
+    "name": "Spotube",
+    "category": "网络通信",
+    "date": "2026-12-25",
+    "tagline": "Spotube：网络通信，51.5k+ Stars 的开源应用",
+    "description": "Spotube 是 team-spotube 开源的网络通信应用，采用 AGPL-3.0 协议，在 GitHub 已获得 51522 Stars。🎧 Open source music streaming app! Available for both desktop & mobile! 最新版本为 v6.2.0，提供 Windows (x64) Spotube-windows-x86_64-setup.exe (59.5 MB)、macOS Spotube-macos-apple-silicon.dmg (78.6 MB)、macOS (Intel) Spotube-macos-intel.dmg (92.9 MB) 下载。",
+    "icon": "apps/spotube/icon.webp",
+    "preview": "apps/spotube/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/spotube/download/Spotube-windows-x86_64-setup.exe",
+        "size": "59.5 MB"
+      },
+      {
+        "platform": "macOS",
+        "file": "/dl/apps/spotube/download/Spotube-macos-apple-silicon.dmg",
+        "size": "78.6 MB"
+      },
+      {
+        "platform": "macOS (Intel)",
+        "file": "/dl/apps/spotube/download/Spotube-macos-intel.dmg",
+        "size": "92.9 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 Spotube-windows-x86_64-setup.exe（59.5 MB）安装或解压运行。",
+      "macOS：下载 Spotube-macos-apple-silicon.dmg（78.6 MB）安装或解压运行。",
+      "macOS (Intel)：下载 Spotube-macos-intel.dmg（92.9 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Spotube 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
   }
 ];

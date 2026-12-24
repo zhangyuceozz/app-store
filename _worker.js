@@ -205,6 +205,15 @@ const MAP = {
   "Readest_0.12.26_x64-portable.exe": "/readest/readest/releases/download/v0.12.26/Readest_0.12.26_x64-portable.exe",
   "Readest_0.12.26_arm64-portable.exe": "/readest/readest/releases/download/v0.12.26/Readest_0.12.26_arm64-portable.exe",
   "Readest_0.12.26_universal.dmg": "/readest/readest/releases/download/v0.12.26/Readest_0.12.26_universal.dmg",
+  // T3code v0.1.18-nightly.20261224.6733（云端自动上架 2026-12-25）
+  "T3-Code-0.1.18-nightly.20261224.6733-x64.exe": "/pingdotgg/t3code/releases/download/v0.1.18-nightly.20261224.6733/T3-Code-0.1.18-nightly.20261224.6733-x64.exe",
+  "T3-Code-0.1.18-nightly.20261224.6733-arm64.exe": "/pingdotgg/t3code/releases/download/v0.1.18-nightly.20261224.6733/T3-Code-0.1.18-nightly.20261224.6733-arm64.exe",
+  "T3-Code-0.1.18-nightly.20261224.6733-arm64.dmg": "/pingdotgg/t3code/releases/download/v0.1.18-nightly.20261224.6733/T3-Code-0.1.18-nightly.20261224.6733-arm64.dmg",
+  "T3-Code-0.1.18-nightly.20261224.6733-x64.dmg": "/pingdotgg/t3code/releases/download/v0.1.18-nightly.20261224.6733/T3-Code-0.1.18-nightly.20261224.6733-x64.dmg",
+  // Spotube v6.2.0（云端自动上架 2026-12-25）
+  "Spotube-windows-x86_64-setup.exe": "/team-spotube/spotube/releases/download/v6.2.0/Spotube-windows-x86_64-setup.exe",
+  "Spotube-macos-apple-silicon.dmg": "/team-spotube/spotube/releases/download/v6.2.0/Spotube-macos-apple-silicon.dmg",
+  "Spotube-macos-intel.dmg": "/team-spotube/spotube/releases/download/v6.2.0/Spotube-macos-intel.dmg",
 };
 
 // 把探测阶段已读出的前缀 chunks + 剩余流拼回一个完整响应
