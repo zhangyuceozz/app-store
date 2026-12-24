@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-24",
+  "apps": [
+    {
+      "id": "electron",
+      "name": "Electron",
+      "category": "设计创意",
+      "tagline": "Electron：设计创意，124.6k+ Stars 的开源应用",
+      "downloads": [
+        "Windows (x64)"
+      ]
+    },
+    {
+      "id": "hugo",
+      "name": "Hugo",
+      "category": "设计创意",
+      "tagline": "Hugo：设计创意，90.9k+ Stars 的开源应用",
+      "downloads": [
+        "Windows (x64)",
+        "macOS (Universal)"
+      ]
+    }
+  ],
+  "publish_ok": true,
+  "images": [
+    {
+      "repo": "electron/electron",
+      "ok": 60,
+      "fail": 0
+    },
+    {
+      "repo": "gohugoio/hugo",
+      "ok": 292,
+      "fail": 0
+    }
+  ]
+}

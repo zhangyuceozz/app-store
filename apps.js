@@ -1307,5 +1307,63 @@ window.APPS = [
       "详细功能与使用说明可参考项目 README。",
       "遇到问题可到项目 GitHub Issues 反馈。"
     ]
+  },
+  {
+    "id": "electron",
+    "name": "Electron",
+    "category": "设计创意",
+    "date": "2026-12-24",
+    "tagline": "Electron：设计创意，124.6k+ Stars 的开源应用",
+    "description": "Electron 是 electron 开源的设计创意应用，采用 MIT 协议，在 GitHub 已获得 124553 Stars。:electron: Build cross-platform desktop apps with JavaScript, HTML, and CSS 最新版本为 v45.8.2，提供 Windows (x64) chromedriver-v45.8.2-win32-x64.zip (30.8 MB) 下载。",
+    "icon": "apps/electron/icon.webp",
+    "preview": "apps/electron/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/electron/download/chromedriver-v45.8.2-win32-x64.zip",
+        "size": "30.8 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 chromedriver-v45.8.2-win32-x64.zip（30.8 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Electron 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
+  },
+  {
+    "id": "hugo",
+    "name": "Hugo",
+    "category": "设计创意",
+    "date": "2026-12-24",
+    "tagline": "Hugo：设计创意，90.9k+ Stars 的开源应用",
+    "description": "Hugo 是 gohugoio 开源的设计创意应用，采用 Apache-2.0 协议，在 GitHub 已获得 90937 Stars。The world’s fastest framework for building websites. 最新版本为 v0.173.0，提供 Windows (x64) hugo_0.173.0_windows-amd64.zip (22.2 MB)、macOS (Universal) hugo_0.173.0_darwin-universal.pkg (40.8 MB) 下载。",
+    "icon": "apps/hugo/icon.webp",
+    "preview": "apps/hugo/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/hugo/download/hugo_0.173.0_windows-amd64.zip",
+        "size": "22.2 MB"
+      },
+      {
+        "platform": "macOS (Universal)",
+        "file": "/dl/apps/hugo/download/hugo_0.173.0_darwin-universal.pkg",
+        "size": "40.8 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 hugo_0.173.0_windows-amd64.zip（22.2 MB）安装或解压运行。",
+      "macOS (Universal)：下载 hugo_0.173.0_darwin-universal.pkg（40.8 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Hugo 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
   }
 ];
