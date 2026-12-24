@@ -1,2 +1,4 @@
 .wrangler/
 .cf-token
+__pycache__/
+*.pyc
