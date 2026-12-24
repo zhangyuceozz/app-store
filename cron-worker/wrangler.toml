@@ -1,0 +1,19 @@
+name = "app-store-cron"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 北京时间 08:10 / 09:10 / 10:10 / 12:10 / 15:10 各派发一次上架任务
+# 脚本自带幂等：当日已上架满 2 个应用会直接跳过，多余触发无副作用
+[triggers]
+crons = [
+  "10 0 * * *",
+  "10 1 * * *",
+  "10 2 * * *",
+  "10 4 * * *",
+  "10 7 * * *",
+]
+
+[vars]
+REPO = "zhangyuceozz/app-store"
+WORKFLOW = "daily-list.yml"
+REF = "main"
