@@ -196,11 +196,6 @@ const MAP = {
   "opencodereview-windows-amd64.exe": "/alibaba/open-code-review/releases/download/v1.15.0/opencodereview-windows-amd64.exe",
   "opencodereview-windows-arm64.exe": "/alibaba/open-code-review/releases/download/v1.15.0/opencodereview-windows-arm64.exe",
   // Horizon latest（云端自动上架 2026-12-23）
-  // Electron v45.8.2（云端自动上架 2026-12-24）
-  "chromedriver-v45.8.2-win32-x64.zip": "/electron/electron/releases/download/v45.8.2/chromedriver-v45.8.2-win32-x64.zip",
-  // Hugo v0.173.0（云端自动上架 2026-12-24）
-  "hugo_0.173.0_windows-amd64.zip": "/gohugoio/hugo/releases/download/v0.173.0/hugo_0.173.0_windows-amd64.zip",
-  "hugo_0.173.0_darwin-universal.pkg": "/gohugoio/hugo/releases/download/v0.173.0/hugo_0.173.0_darwin-universal.pkg",
 };
 
 // 把探测阶段已读出的前缀 chunks + 剩余流拼回一个完整响应

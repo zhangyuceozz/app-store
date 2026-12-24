@@ -644,6 +644,16 @@ def evaluate_repo(repo_full):
         return None
     if info.get("archived") or info.get("disabled") or info.get("fork"):
         return None
+    desc_low = str(info.get("description") or "").lower()
+    repo_low = repo_full.lower()
+    # 排除框架 / SDK / 库 / 命令行工具 / 静态站点生成器等非桌面软件
+    BAD_WORDS = (
+        "framework", "sdk", "library", "static site generator", "command-line", "command line",
+        "cli tool", "programming language", "runtime", "toolkit", "cross-platform desktop apps",
+        "chromedriver", "geckodriver", "package manager", "web server", "http server",
+    )
+    if any(w in desc_low for w in BAD_WORDS) or any(w in repo_low for w in ("chromedriver", "geckodriver")):
+        return None
     stars = int(info.get("stargazers_count") or 0)
     if stars < 200:
         return None
@@ -678,6 +688,9 @@ def evaluate_repo(repo_full):
         return None
     dl = pick_downloads(win, mac)
     if not dl:
+        return None
+    # 必须至少有一个真正的图形安装包（exe / msi / dmg），纯 zip/命令行工具不算
+    if not any(str(a.get("name") or "").lower().endswith((".exe", ".msi", ".msix", ".dmg")) for _, a in dl):
         return None
     return {
         "repo": repo_full,
