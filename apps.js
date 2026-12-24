@@ -1307,5 +1307,69 @@ window.APPS = [
       "详细功能与使用说明可参考项目 README。",
       "遇到问题可到项目 GitHub Issues 反馈。"
     ]
+  },
+  {
+    "id": "decepticon",
+    "name": "Decepticon",
+    "category": "开发工具",
+    "date": "2026-12-24",
+    "tagline": "Decepticon：开发工具，23.3k+ Stars 的开源应用",
+    "description": "Decepticon 是 BitterSecurity 开源的开发工具应用，采用 Apache-2.0 协议，在 GitHub 已获得 23260 Stars。Autonomous Hacking Agent for Red Team 最新版本为 v2.2.2，提供 Windows (x64) decepticon-windows-amd64.exe (13.0 MB)、Windows (ARM64) decepticon-windows-arm64.exe (12.0 MB) 下载。",
+    "icon": "apps/decepticon/icon.webp",
+    "preview": "apps/decepticon/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/decepticon/download/decepticon-windows-amd64.exe",
+        "size": "13.0 MB"
+      },
+      {
+        "platform": "Windows (ARM64)",
+        "file": "/dl/apps/decepticon/download/decepticon-windows-arm64.exe",
+        "size": "12.0 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 decepticon-windows-amd64.exe（13.0 MB）安装或解压运行。",
+      "Windows (ARM64)：下载 decepticon-windows-arm64.exe（12.0 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Decepticon 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
+  },
+  {
+    "id": "pake",
+    "name": "Pake",
+    "category": "桌面美化",
+    "date": "2026-12-24",
+    "tagline": "Pake：桌面美化，64.7k+ Stars 的开源应用",
+    "description": "Pake 是 tw93 开源的桌面美化应用，采用 GPL-3.0 协议，在 GitHub 已获得 64696 Stars。Turn any website into a lightweight desktop app with one command, on macOS, Windows and Linux. 最新版本为 V3.23.0，提供 Windows (x64) ChatGPT_x64.msi (3.8 MB)、macOS ChatGPT.dmg (10.9 MB) 下载。",
+    "icon": "apps/pake/icon.webp",
+    "preview": "apps/pake/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/pake/download/ChatGPT_x64.msi",
+        "size": "3.8 MB"
+      },
+      {
+        "platform": "macOS",
+        "file": "/dl/apps/pake/download/ChatGPT.dmg",
+        "size": "10.9 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 ChatGPT_x64.msi（3.8 MB）安装或解压运行。",
+      "macOS：下载 ChatGPT.dmg（10.9 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Pake 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
   }
 ];
