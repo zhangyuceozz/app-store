@@ -1469,5 +1469,69 @@ window.APPS = [
       "详细功能与使用说明可参考项目 README。",
       "遇到问题可到项目 GitHub Issues 反馈。"
     ]
+  },
+  {
+    "id": "arman-vpn-client",
+    "name": "Arman Vpn Client",
+    "category": "开发工具",
+    "date": "2026-12-26",
+    "tagline": "Arman Vpn Client：开发工具，2.4k+ Stars 的开源应用",
+    "description": "Arman Vpn Client 是 armanlife 开源的开发工具应用，采用 GPL-3.0 协议，在 GitHub 已获得 2437 Stars。Unofficial Firefox VPN client for Android, Windows, macOS, and Linux. Works with your Mozilla account. 最新版本为 v1.0.24，提供 Windows (x64) Arman-VPN-Windows-Setup-x64.exe (22.4 MB)、macOS Arman-VPN-macOS.dmg (54.3 MB) 下载。",
+    "icon": "apps/arman-vpn-client/icon.webp",
+    "preview": "apps/arman-vpn-client/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/arman-vpn-client/download/Arman-VPN-Windows-Setup-x64.exe",
+        "size": "22.4 MB"
+      },
+      {
+        "platform": "macOS",
+        "file": "/dl/apps/arman-vpn-client/download/Arman-VPN-macOS.dmg",
+        "size": "54.3 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 Arman-VPN-Windows-Setup-x64.exe（22.4 MB）安装或解压运行。",
+      "macOS：下载 Arman-VPN-macOS.dmg（54.3 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Arman Vpn Client 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
+  },
+  {
+    "id": "tdesktop",
+    "name": "Tdesktop",
+    "category": "桌面美化",
+    "date": "2026-12-26",
+    "tagline": "Tdesktop：桌面美化，34.0k+ Stars 的开源应用",
+    "description": "Tdesktop 是 telegramdesktop 开源的桌面美化应用，采用 GPL-3.0 协议，在 GitHub 已获得 34035 Stars。Telegram Desktop messaging app 最新版本为 v7.5.4，提供 Windows (x64) td-setup-win-arm-7.5.4.exe (60.9 MB)、macOS td-setup-mac-7.5.4.dmg (186 MB) 下载。",
+    "icon": "apps/tdesktop/icon.webp",
+    "preview": "apps/tdesktop/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/tdesktop/download/td-setup-win-arm-7.5.4.exe",
+        "size": "60.9 MB"
+      },
+      {
+        "platform": "macOS",
+        "file": "/dl/apps/tdesktop/download/td-setup-mac-7.5.4.dmg",
+        "size": "186 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 td-setup-win-arm-7.5.4.exe（60.9 MB）安装或解压运行。",
+      "macOS：下载 td-setup-mac-7.5.4.dmg（186 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Tdesktop 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
   }
 ];

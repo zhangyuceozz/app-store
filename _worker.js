@@ -214,6 +214,12 @@ const MAP = {
   "Spotube-windows-x86_64-setup.exe": "/team-spotube/spotube/releases/download/v6.2.0/Spotube-windows-x86_64-setup.exe",
   "Spotube-macos-apple-silicon.dmg": "/team-spotube/spotube/releases/download/v6.2.0/Spotube-macos-apple-silicon.dmg",
   "Spotube-macos-intel.dmg": "/team-spotube/spotube/releases/download/v6.2.0/Spotube-macos-intel.dmg",
+  // Arman Vpn Client v1.0.24（云端自动上架 2026-12-26）
+  "Arman-VPN-Windows-Setup-x64.exe": "/armanlife/arman-vpn-client/releases/download/v1.0.24/Arman-VPN-Windows-Setup-x64.exe",
+  "Arman-VPN-macOS.dmg": "/armanlife/arman-vpn-client/releases/download/v1.0.24/Arman-VPN-macOS.dmg",
+  // Tdesktop v7.5.4（云端自动上架 2026-12-26）
+  "td-setup-win-arm-7.5.4.exe": "/telegramdesktop/tdesktop/releases/download/v7.5.4/td-setup-win-arm-7.5.4.exe",
+  "td-setup-mac-7.5.4.dmg": "/telegramdesktop/tdesktop/releases/download/v7.5.4/td-setup-mac-7.5.4.dmg",
 };
 
 // 把探测阶段已读出的前缀 chunks + 剩余流拼回一个完整响应
