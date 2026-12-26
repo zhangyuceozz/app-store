@@ -220,6 +220,14 @@ const MAP = {
   // Tdesktop v7.5.4（云端自动上架 2026-12-26）
   "td-setup-win-arm-7.5.4.exe": "/telegramdesktop/tdesktop/releases/download/v7.5.4/td-setup-win-arm-7.5.4.exe",
   "td-setup-mac-7.5.4.dmg": "/telegramdesktop/tdesktop/releases/download/v7.5.4/td-setup-mac-7.5.4.dmg",
+  // Cc Switch v4.0.63（云端自动上架 2026-12-27）
+  "CC-Switch-v4.0.63-Windows.msi": "/farion1231/cc-switch/releases/download/v4.0.63/CC-Switch-v4.0.63-Windows.msi",
+  "CC-Switch-v4.0.63-Windows-arm64.msi": "/farion1231/cc-switch/releases/download/v4.0.63/CC-Switch-v4.0.63-Windows-arm64.msi",
+  "CC-Switch-v4.0.63-macOS.dmg": "/farion1231/cc-switch/releases/download/v4.0.63/CC-Switch-v4.0.63-macOS.dmg",
+  // Open Design open-design-v0.27.4（云端自动上架 2026-12-27）
+  "open-design-0.27.4-win-x64-setup.exe": "/nexu-io/open-design/releases/download/open-design-v0.27.4/open-design-0.27.4-win-x64-setup.exe",
+  "open-design-0.27.4-mac-arm64.dmg": "/nexu-io/open-design/releases/download/open-design-v0.27.4/open-design-0.27.4-mac-arm64.dmg",
+  "open-design-0.27.4-mac-x64.dmg": "/nexu-io/open-design/releases/download/open-design-v0.27.4/open-design-0.27.4-mac-x64.dmg",
 };
 
 // 把探测阶段已读出的前缀 chunks + 剩余流拼回一个完整响应

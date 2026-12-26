@@ -1533,5 +1533,81 @@ window.APPS = [
       "详细功能与使用说明可参考项目 README。",
       "遇到问题可到项目 GitHub Issues 反馈。"
     ]
+  },
+  {
+    "id": "cc-switch",
+    "name": "Cc Switch",
+    "category": "开发工具",
+    "date": "2026-12-27",
+    "tagline": "Cc Switch：开发工具，164.3k+ Stars 的开源应用",
+    "description": "Cc Switch 是 farion1231 开源的开发工具应用，采用 MIT 协议，在 GitHub 已获得 164251 Stars。A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode,DeepSeek Harness and more. Only official website: ccswitch.io 最新版本为 v4.0.63，提供 Windows (x64) CC-Switch-v4.0.63-Windows.msi (22.1 MB)、Windows (ARM64) CC-Switch-v4.0.63-Windows-arm64.msi (21.2 MB)、macOS CC-Switch-v4.0.63-macOS.dmg (44.1 MB) 下载。",
+    "icon": "apps/cc-switch/icon.webp",
+    "preview": "apps/cc-switch/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/cc-switch/download/CC-Switch-v4.0.63-Windows.msi",
+        "size": "22.1 MB"
+      },
+      {
+        "platform": "Windows (ARM64)",
+        "file": "/dl/apps/cc-switch/download/CC-Switch-v4.0.63-Windows-arm64.msi",
+        "size": "21.2 MB"
+      },
+      {
+        "platform": "macOS",
+        "file": "/dl/apps/cc-switch/download/CC-Switch-v4.0.63-macOS.dmg",
+        "size": "44.1 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 CC-Switch-v4.0.63-Windows.msi（22.1 MB）安装或解压运行。",
+      "Windows (ARM64)：下载 CC-Switch-v4.0.63-Windows-arm64.msi（21.2 MB）安装或解压运行。",
+      "macOS：下载 CC-Switch-v4.0.63-macOS.dmg（44.1 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Cc Switch 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
+  },
+  {
+    "id": "open-design",
+    "name": "Open Design",
+    "category": "开发工具",
+    "date": "2026-12-27",
+    "tagline": "Open Design：开发工具，113.6k+ Stars 的开源应用",
+    "description": "Open Design 是 nexu-io 开源的开发工具应用，采用 Apache-2.0 协议，在 GitHub 已获得 113627 Stars。The 1st Collaborative AI Design Agent Workspace. Local-first and open source. Create motion, prototypes, websites, apps, dashboards, presentations, images, and videos with your team and AI agents. Share work, exchange fe 最新版本为 open-design-v0.27.4，提供 Windows (x64) open-design-0.27.4-win-x64-setup.exe (444 MB)、macOS (Apple Silicon) open-design-0.27.4-mac-arm64.dmg (412 MB)、macOS (Intel) open-design-0.27.4-mac-x64.dmg (431 MB) 下载。",
+    "icon": "apps/open-design/icon.webp",
+    "preview": "apps/open-design/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/open-design/download/open-design-0.27.4-win-x64-setup.exe",
+        "size": "444 MB"
+      },
+      {
+        "platform": "macOS (Apple Silicon)",
+        "file": "/dl/apps/open-design/download/open-design-0.27.4-mac-arm64.dmg",
+        "size": "412 MB"
+      },
+      {
+        "platform": "macOS (Intel)",
+        "file": "/dl/apps/open-design/download/open-design-0.27.4-mac-x64.dmg",
+        "size": "431 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 open-design-0.27.4-win-x64-setup.exe（444 MB）安装或解压运行。",
+      "macOS (Apple Silicon)：下载 open-design-0.27.4-mac-arm64.dmg（412 MB）安装或解压运行。",
+      "macOS (Intel)：下载 open-design-0.27.4-mac-x64.dmg（431 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Open Design 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
   }
 ];
