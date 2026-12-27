@@ -228,6 +228,14 @@ const MAP = {
   "open-design-0.27.4-win-x64-setup.exe": "/nexu-io/open-design/releases/download/open-design-v0.27.4/open-design-0.27.4-win-x64-setup.exe",
   "open-design-0.27.4-mac-arm64.dmg": "/nexu-io/open-design/releases/download/open-design-v0.27.4/open-design-0.27.4-mac-arm64.dmg",
   "open-design-0.27.4-mac-x64.dmg": "/nexu-io/open-design/releases/download/open-design-v0.27.4/open-design-0.27.4-mac-x64.dmg",
+  // Daily Stock Analysis v3.37.0（云端自动上架 2026-12-28）
+  "daily-stock-analysis-windows-installer-v3.37.0.exe": "/ZhuLinsen/daily_stock_analysis/releases/download/v3.37.0/daily-stock-analysis-windows-installer-v3.37.0.exe",
+  "daily-stock-analysis-macos-arm64-v3.37.0.dmg": "/ZhuLinsen/daily_stock_analysis/releases/download/v3.37.0/daily-stock-analysis-macos-arm64-v3.37.0.dmg",
+  "daily-stock-analysis-macos-x64-v3.37.0.dmg": "/ZhuLinsen/daily_stock_analysis/releases/download/v3.37.0/daily-stock-analysis-macos-x64-v3.37.0.dmg",
+  // Pear Desktop v3.12.1（云端自动上架 2026-12-28）
+  "YouTube-Music-3.12.1.exe": "/pear-devs/pear-desktop/releases/download/v3.12.1/YouTube-Music-3.12.1.exe",
+  "YouTube-Music-3.12.1-arm64.dmg": "/pear-devs/pear-desktop/releases/download/v3.12.1/YouTube-Music-3.12.1-arm64.dmg",
+  "YouTube-Music-3.12.1.dmg": "/pear-devs/pear-desktop/releases/download/v3.12.1/YouTube-Music-3.12.1.dmg",
 };
 
 // 把探测阶段已读出的前缀 chunks + 剩余流拼回一个完整响应

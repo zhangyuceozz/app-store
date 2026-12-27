@@ -1609,5 +1609,81 @@ window.APPS = [
       "详细功能与使用说明可参考项目 README。",
       "遇到问题可到项目 GitHub Issues 反馈。"
     ]
+  },
+  {
+    "id": "daily-stock-analysis",
+    "name": "Daily Stock Analysis",
+    "category": "实用工具",
+    "date": "2026-12-28",
+    "tagline": "LLM 驱动的多市场股票智能分析系统：多源行情、实时新闻、决策看板与自动推送，支持零成本定时运行。  LLM-power",
+    "description": "Daily Stock Analysis 是 ZhuLinsen 开源的实用工具应用，采用 MIT 协议，在 GitHub 已获得 78874 Stars。LLM 驱动的多市场股票智能分析系统：多源行情、实时新闻、决策看板与自动推送，支持零成本定时运行。  LLM-powered multi-market stock analysis system with multi-source market data, real-time news, decision dashboard, automated notifications, and cost-free scheduled runs. 最新版本为 v3.37.0，提供 Windows (x64) daily-stock-analysis-windows-installer-v3.37.0.exe (189 MB)、macOS (Apple Silicon) daily-stock-analysis-macos-arm64-v3.37.0.dmg (224 MB)、macOS (Intel) daily-stock-analysis-macos-x64-v3.37.0.dmg (237 MB) 下载。",
+    "icon": "apps/daily-stock-analysis/icon.webp",
+    "preview": "apps/daily-stock-analysis/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/daily-stock-analysis/download/daily-stock-analysis-windows-installer-v3.37.0.exe",
+        "size": "189 MB"
+      },
+      {
+        "platform": "macOS (Apple Silicon)",
+        "file": "/dl/apps/daily-stock-analysis/download/daily-stock-analysis-macos-arm64-v3.37.0.dmg",
+        "size": "224 MB"
+      },
+      {
+        "platform": "macOS (Intel)",
+        "file": "/dl/apps/daily-stock-analysis/download/daily-stock-analysis-macos-x64-v3.37.0.dmg",
+        "size": "237 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 daily-stock-analysis-windows-installer-v3.37.0.exe（189 MB）安装或解压运行。",
+      "macOS (Apple Silicon)：下载 daily-stock-analysis-macos-arm64-v3.37.0.dmg（224 MB）安装或解压运行。",
+      "macOS (Intel)：下载 daily-stock-analysis-macos-x64-v3.37.0.dmg（237 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Daily Stock Analysis 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
+  },
+  {
+    "id": "pear-desktop",
+    "name": "Pear Desktop",
+    "category": "多媒体",
+    "date": "2026-12-28",
+    "tagline": "Pear Desktop：多媒体，34.3k+ Stars 的开源应用",
+    "description": "Pear Desktop 是 pear-devs 开源的多媒体应用，采用 MIT 协议，在 GitHub 已获得 34310 Stars。Pear 🍐 is extension for music player 最新版本为 v3.12.1，提供 Windows (x64) YouTube-Music-3.12.1.exe (227 MB)、macOS (Apple Silicon) YouTube-Music-3.12.1-arm64.dmg (122 MB)、macOS YouTube-Music-3.12.1.dmg (125 MB) 下载。",
+    "icon": "apps/pear-desktop/icon.webp",
+    "preview": "apps/pear-desktop/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/pear-desktop/download/YouTube-Music-3.12.1.exe",
+        "size": "227 MB"
+      },
+      {
+        "platform": "macOS (Apple Silicon)",
+        "file": "/dl/apps/pear-desktop/download/YouTube-Music-3.12.1-arm64.dmg",
+        "size": "122 MB"
+      },
+      {
+        "platform": "macOS",
+        "file": "/dl/apps/pear-desktop/download/YouTube-Music-3.12.1.dmg",
+        "size": "125 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 YouTube-Music-3.12.1.exe（227 MB）安装或解压运行。",
+      "macOS (Apple Silicon)：下载 YouTube-Music-3.12.1-arm64.dmg（122 MB）安装或解压运行。",
+      "macOS：下载 YouTube-Music-3.12.1.dmg（125 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Pear Desktop 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
   }
 ];
