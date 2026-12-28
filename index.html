@@ -2601,6 +2601,31 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
     }
     return false;
   }
+  function showSensitiveToast() {
+    var opts = {
+      title: "小伙汁 善语结善缘哦！",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-4.97 0-9 3.58-9 8 0 2.13.94 4.07 2.47 5.5L4 21l4.6-1.53A10.3 10.3 0 0 0 12 19c4.97 0 9-3.58 9-8s-4.03-8-9-8z"/></svg>',
+      background: "#1c1c1e",
+      color: "#fafafa",
+      fuseColor: "#e7e9ea",
+      width: 340,
+      radius: 12,
+      slideMs: 400,
+      duration: 3200,
+      fuse: "bottom",
+      pauseOnHover: true
+    };
+    var tries = 0;
+    (function attempt() {
+      if (window.showSwipeToast) { window.showSwipeToast(opts); return; }
+      if (tries++ < 20) { setTimeout(attempt, 120); return; }
+      var el = document.createElement("div");
+      el.textContent = opts.title;
+      el.style.cssText = "position:fixed;right:20px;bottom:20px;z-index:99999;background:#1c1c1e;color:#fafafa;font:500 13px/1.4 system-ui,sans-serif;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.4)";
+      document.body.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3200);
+    })();
+  }
 
   if (fbForm) {
     fbForm.addEventListener("submit", function (e) {
@@ -2617,21 +2642,7 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
           fbMsg.value = "";
           setFbCount();
           try { fbMsg.focus({ preventScroll: true }); } catch (err) {}
-          if (window.showSwipeToast) {
-            window.showSwipeToast({
-              title: "小伙汁 善语结善缘哦！",
-              icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-4.97 0-9 3.58-9 8 0 2.13.94 4.07 2.47 5.5L4 21l4.6-1.53A10.3 10.3 0 0 0 12 19c4.97 0 9-3.58 9-8s-4.03-8-9-8z"/></svg>',
-              background: "#1c1c1e",
-              color: "#fafafa",
-              fuseColor: "#e7e9ea",
-              width: 340,
-              radius: 12,
-              slideMs: 400,
-              duration: 3200,
-              fuse: "bottom",
-              pauseOnHover: true
-            });
-          }
+          showSensitiveToast();
           return;
         }
         var started = foldSend ? foldSend.run(function () {
