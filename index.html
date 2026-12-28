@@ -2360,6 +2360,7 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
     if (!fbModal) return;
     _fbReturnFocus = document.activeElement;
     fbErr.textContent = "";
+    loadSensitiveWords();
     fbModal.classList.add("open");
     syncScrollLock();
     setTimeout(function () { try { fbMsg.focus({ preventScroll: true }); } catch (e) {} }, 40);
@@ -2575,6 +2576,32 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
     return { run: run };
   })();
 
+  /* ===== 反馈敏感词检测（词库来源：github.com/konsheng/Sensitive-lexicon） ===== */
+  var sensitiveWords = null, sensitiveLoading = null;
+  function loadSensitiveWords() {
+    if (sensitiveWords) return Promise.resolve(sensitiveWords);
+    if (sensitiveLoading) return sensitiveLoading;
+    sensitiveLoading = fetch("sensitive-words.txt").then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function (t) {
+      sensitiveWords = t.split(/\r?\n/).map(function (w) { return w.trim().toLowerCase(); }).filter(function (w) { return w.length >= 2; });
+      return sensitiveWords;
+    }).catch(function () {
+      sensitiveWords = [];
+      return sensitiveWords;
+    });
+    return sensitiveLoading;
+  }
+  function hasSensitiveWord(text, list) {
+    if (!text || !list || !list.length) return false;
+    var low = text.toLowerCase();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && low.indexOf(list[i]) >= 0) return true;
+    }
+    return false;
+  }
+
   if (fbForm) {
     fbForm.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -2584,50 +2611,74 @@ html[data-pointer] .hold-button:focus-visible { outline: none !important; }
       if (fbHp && fbHp.value) return;
       fbSending = true;
       fbErr.textContent = "";
-      var started = foldSend ? foldSend.run(function () {
-        return fetch("/api/feedback", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: msg,
-            contact: fbContact ? fbContact.value.trim() : "",
-            page: location.pathname + location.search,
-            hp: fbHp ? fbHp.value : ""
-          })
-        }).then(function (r) {
-          return r.json().then(function (d) { return { ok: r.ok, d: d }; });
-        }).then(function (res) {
-          if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "提交失败，请稍后再试");
-        });
-      }, {
-        onSuccess: function () {
+      loadSensitiveWords().then(function (list) {
+        if (hasSensitiveWord(msg, list)) {
           fbSending = false;
-          fbForm.reset();
+          fbMsg.value = "";
           setFbCount();
-          closeFeedback();
+          try { fbMsg.focus({ preventScroll: true }); } catch (err) {}
           if (window.showSwipeToast) {
             window.showSwipeToast({
-              title: "反馈已收到！",
-              description: "谢谢你的意见，我会认真看的。",
-              icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+              title: "小伙汁 善语结善缘哦！",
+              icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-4.97 0-9 3.58-9 8 0 2.13.94 4.07 2.47 5.5L4 21l4.6-1.53A10.3 10.3 0 0 0 12 19c4.97 0 9-3.58 9-8s-4.03-8-9-8z"/></svg>',
               background: "#1c1c1e",
               color: "#fafafa",
               fuseColor: "#e7e9ea",
-              width: 356,
+              width: 340,
               radius: 12,
               slideMs: 400,
-              duration: 4000,
+              duration: 3200,
               fuse: "bottom",
               pauseOnHover: true
             });
           }
-        },
-        onError: function (err) {
-          fbSending = false;
-          fbErr.textContent = (err && err.message) || "网络异常，请稍后再试";
+          return;
         }
-      }) : false;
-      if (!started) fbSending = false;
+        var started = foldSend ? foldSend.run(function () {
+          return fetch("/api/feedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: msg,
+              contact: fbContact ? fbContact.value.trim() : "",
+              page: location.pathname + location.search,
+              hp: fbHp ? fbHp.value : ""
+            })
+          }).then(function (r) {
+            return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+          }).then(function (res) {
+            if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "提交失败，请稍后再试");
+          });
+        }, {
+          onSuccess: function () {
+            fbSending = false;
+            fbForm.reset();
+            setFbCount();
+            closeFeedback();
+            if (window.showSwipeToast) {
+              window.showSwipeToast({
+                title: "反馈已收到！",
+                description: "谢谢你的意见，我会认真看的。",
+                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+                background: "#1c1c1e",
+                color: "#fafafa",
+                fuseColor: "#e7e9ea",
+                width: 356,
+                radius: 12,
+                slideMs: 400,
+                duration: 4000,
+                fuse: "bottom",
+                pauseOnHover: true
+              });
+            }
+          },
+          onError: function (err) {
+            fbSending = false;
+            fbErr.textContent = (err && err.message) || "网络异常，请稍后再试";
+          }
+        }) : false;
+        if (!started) fbSending = false;
+      });
     });
   }
 

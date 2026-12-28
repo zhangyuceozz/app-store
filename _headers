@@ -16,6 +16,10 @@
 /apps.js
   Cache-Control: public, max-age=3600
 
+# 反馈敏感词库 — 1天缓存（打开反馈弹窗时懒加载）
+/sensitive-words.txt
+  Cache-Control: public, max-age=86400
+
 # Worker — 不缓存
 /_worker.js
   Cache-Control: no-store
