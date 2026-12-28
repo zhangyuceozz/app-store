@@ -221,7 +221,8 @@ button { font: inherit; cursor: pointer; }
 
 /* ===== 管理后台 ===== */
 .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.topbar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0 16px; margin: -12px 0 12px; }
+.topbar::before { content: ""; position: absolute; inset: -28px -20px -14px; z-index: -1; pointer-events: none; background: rgba(0,0,0,.62); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 30px), rgba(0,0,0,.55) calc(100% - 16px), transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 30px), rgba(0,0,0,.55) calc(100% - 16px), transparent 100%); }
 h1 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
 .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
 .btn { height: 36px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font-size: 13px; }
