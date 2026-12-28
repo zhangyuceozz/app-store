@@ -1685,5 +1685,86 @@ window.APPS = [
       "详细功能与使用说明可参考项目 README。",
       "遇到问题可到项目 GitHub Issues 反馈。"
     ]
+  },
+  {
+    "id": "agent-wechat",
+    "name": "Agent Wechat",
+    "category": "开发工具",
+    "date": "2026-12-29",
+    "tagline": "Open source WeChat client alternative for desktop, CLI, API ",
+    "description": "Agent Wechat 是 thisnick 开源的开发工具应用，采用 MIT 协议，在 GitHub 已获得 3441 Stars。Open source WeChat client alternative for desktop, CLI, API & AI agents (OpenClaw) · 开源微信客户端 最新版本为 v4.18.0，提供 Windows (x64) AgentWechat-v4.18.0-windows-x64-setup.exe (71.5 MB)、Windows (ARM64) AgentWechat-v4.18.0-windows-arm64-setup.exe (67.4 MB)、macOS (Apple Silicon) AgentWechat-v4.18.0-macos-arm64.dmg (89.3 MB) 下载。",
+    "icon": "apps/agent-wechat/icon.webp",
+    "preview": "apps/agent-wechat/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/agent-wechat/download/AgentWechat-v4.18.0-windows-x64-setup.exe",
+        "size": "71.5 MB"
+      },
+      {
+        "platform": "Windows (ARM64)",
+        "file": "/dl/apps/agent-wechat/download/AgentWechat-v4.18.0-windows-arm64-setup.exe",
+        "size": "67.4 MB"
+      },
+      {
+        "platform": "macOS (Apple Silicon)",
+        "file": "/dl/apps/agent-wechat/download/AgentWechat-v4.18.0-macos-arm64.dmg",
+        "size": "89.3 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 AgentWechat-v4.18.0-windows-x64-setup.exe（71.5 MB）安装或解压运行。",
+      "Windows (ARM64)：下载 AgentWechat-v4.18.0-windows-arm64-setup.exe（67.4 MB）安装或解压运行。",
+      "macOS (Apple Silicon)：下载 AgentWechat-v4.18.0-macos-arm64.dmg（89.3 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Agent Wechat 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
+  },
+  {
+    "id": "yesplaymusic",
+    "name": "YesPlayMusic",
+    "category": "多媒体",
+    "date": "2026-12-29",
+    "tagline": "YesPlayMusic：多媒体，34.3k+ Stars 的开源应用",
+    "description": "YesPlayMusic 是 qier222 开源的多媒体应用，采用 GPL-3.0 协议，在 GitHub 已获得 34262 Stars。All your music, in one refined player. An open-source desktop music player for macOS, Windows, and Linux — with plugin support. 最新版本为 v3.2.0，提供 Windows (x64) YesPlayMusic-3.2.0-windows-x64-setup.exe (17.9 MB)、Windows (ARM64) YesPlayMusic-3.2.0-windows-arm64-setup.exe (16.6 MB)、macOS YesPlayMusic-3.2.0-macos.dmg (19.0 MB)、macOS (Intel) YesPlayMusic-3.2.0-macos-x64.dmg (21.8 MB) 下载。",
+    "icon": "apps/yesplaymusic/icon.webp",
+    "preview": "apps/yesplaymusic/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/yesplaymusic/download/YesPlayMusic-3.2.0-windows-x64-setup.exe",
+        "size": "17.9 MB"
+      },
+      {
+        "platform": "Windows (ARM64)",
+        "file": "/dl/apps/yesplaymusic/download/YesPlayMusic-3.2.0-windows-arm64-setup.exe",
+        "size": "16.6 MB"
+      },
+      {
+        "platform": "macOS",
+        "file": "/dl/apps/yesplaymusic/download/YesPlayMusic-3.2.0-macos.dmg",
+        "size": "19.0 MB"
+      },
+      {
+        "platform": "macOS (Intel)",
+        "file": "/dl/apps/yesplaymusic/download/YesPlayMusic-3.2.0-macos-x64.dmg",
+        "size": "21.8 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 YesPlayMusic-3.2.0-windows-x64-setup.exe（17.9 MB）安装或解压运行。",
+      "Windows (ARM64)：下载 YesPlayMusic-3.2.0-windows-arm64-setup.exe（16.6 MB）安装或解压运行。",
+      "macOS：下载 YesPlayMusic-3.2.0-macos.dmg（19.0 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 YesPlayMusic 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
   }
 ];

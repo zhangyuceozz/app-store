@@ -236,6 +236,15 @@ const MAP = {
   "YouTube-Music-3.12.1.exe": "/pear-devs/pear-desktop/releases/download/v3.12.1/YouTube-Music-3.12.1.exe",
   "YouTube-Music-3.12.1-arm64.dmg": "/pear-devs/pear-desktop/releases/download/v3.12.1/YouTube-Music-3.12.1-arm64.dmg",
   "YouTube-Music-3.12.1.dmg": "/pear-devs/pear-desktop/releases/download/v3.12.1/YouTube-Music-3.12.1.dmg",
+  // Agent Wechat v4.18.0（云端自动上架 2026-12-29）
+  "AgentWechat-v4.18.0-windows-x64-setup.exe": "/thisnick/agent-wechat/releases/download/v4.18.0/AgentWechat-v4.18.0-windows-x64-setup.exe",
+  "AgentWechat-v4.18.0-windows-arm64-setup.exe": "/thisnick/agent-wechat/releases/download/v4.18.0/AgentWechat-v4.18.0-windows-arm64-setup.exe",
+  "AgentWechat-v4.18.0-macos-arm64.dmg": "/thisnick/agent-wechat/releases/download/v4.18.0/AgentWechat-v4.18.0-macos-arm64.dmg",
+  // YesPlayMusic v3.2.0（云端自动上架 2026-12-29）
+  "YesPlayMusic-3.2.0-windows-x64-setup.exe": "/qier222/YesPlayMusic/releases/download/v3.2.0/YesPlayMusic-3.2.0-windows-x64-setup.exe",
+  "YesPlayMusic-3.2.0-windows-arm64-setup.exe": "/qier222/YesPlayMusic/releases/download/v3.2.0/YesPlayMusic-3.2.0-windows-arm64-setup.exe",
+  "YesPlayMusic-3.2.0-macos.dmg": "/qier222/YesPlayMusic/releases/download/v3.2.0/YesPlayMusic-3.2.0-macos.dmg",
+  "YesPlayMusic-3.2.0-macos-x64.dmg": "/qier222/YesPlayMusic/releases/download/v3.2.0/YesPlayMusic-3.2.0-macos-x64.dmg",
 };
 
 // 把探测阶段已读出的前缀 chunks + 剩余流拼回一个完整响应
