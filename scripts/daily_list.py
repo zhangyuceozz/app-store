@@ -639,9 +639,9 @@ def fallback_copy(meta, cats):
 
 
 # ---------------- 选品规则 ----------------
-# 面向普通用户的实用工具商店：
-# 1) 命中 ADVANCED_PATTERNS 的专业方向（AI/大模型/智能体、剪辑与专业创作、开发部署运维）直接跳过；
-# 2) 其余仓库按 UTILITY_GROUPS 计算实用度得分，得分高者优先上架，同组同义词只计一次分。
+# 定位：人人都用得上的大众实用工具商店。
+# 1) 命中 ADVANCED_PATTERNS 的方向（AI/大模型/智能体、剪辑与专业创作、开发部署运维、游戏/金融投机等非大众向）直接跳过；
+# 2) 仓库必须命中 UTILITY_GROUPS 中的大众实用类别（得分 > 0）才可上架，得分高者优先，同组同义词只计一次分。
 ADVANCED_PATTERNS = tuple(re.compile(p) for p in (
     # AI / 大模型 / 智能体
     r"\bai\b", r"a\.i\.", r"artificial intelligence", r"\bagents?\b", r"\bllms?\b", r"\bgpt\b",
@@ -661,23 +661,40 @@ ADVANCED_PATTERNS = tuple(re.compile(p) for p in (
     r"\bterminal\b", r"\bcli\b", r"command[- ]line", r"\bsql\b", r"redis", r"nginx",
     r"reverse proxy", r"observability", r"benchmark\w*", r"emulator", r"虚拟机",
     r"virtual machine", r"\bhypervisor\b",
+    # 非大众向：游戏、金融投机
+    r"\b(?:games?|minecraft|roguelike|gacha)\b", r"\bcrypto\w*\b", r"\bbitcoin\b",
+    r"\bblockchain\b", r"\btrading\b", r"\bstock (?:market|analysis|trading|screener|quant)\b",
 ))
 
 UTILITY_GROUPS = (
-    (6, (r"download", r"下载", r"torrent", r"file transfer", r"文件传输", r"文件互传")),
+    # 高频刚需：下载传输、截图OCR、卸载清理与系统维护
+    (6, (r"download", r"下载", r"torrent", r"file transfer", r"file sharing", r"share files",
+         r"文件传输", r"文件互传", r"文件共享", r"局域网")),
     (6, (r"screenshot", r"截图", r"\bocr\b", r"文字识别")),
     (6, (r"uninstall", r"卸载", r"cleaner", r"清理", r"junk file", r"system monitor",
          r"系统监控", r"driver", r"驱动", r"disk", r"磁盘")),
+    (6, (r"antivirus", r"杀毒", r"firewall", r"防火墙", r"malware", r"\bsecurity\b",
+         r"安全", r"\bprivacy\b", r"隐私")),
+    # 日常文件处理与系统优化
     (5, (r"\bpdf\b", r"compressor", r"压缩", r"converter", r"转换", r"archive", r"解压",
-         r"\bzip\b", r"formatter", r"格式化")),
-    (5, (r"wallpaper", r"壁纸", r"launcher", r"启动器", r"\btheme", r"主题", r"\bdock\b", r"icon pack")),
+         r"\bzip\b", r"formatter", r"格式化", r"file (?:manager|search|explorer)",
+         r"search files", r"find files", r"locate files", r"文件管理", r"文件搜索", r"文件查找")),
+    (5, (r"optimizer", r"optimiz\w*", r"优化", r"tweak\w*", r"debloat\w*", r"registry",
+         r"注册表", r"startup", r"开机启动", r"task manager", r"任务管理器")),
+    # 上网通讯与日常办公
+    (5, (r"\bbrowser\b", r"浏览器", r"translat\w*", r"翻译", r"dictionar\w*", r"词典")),
+    (4, (r"\bchat\w*", r"聊天", r"\bmail\b", r"邮箱", r"messenger", r"\boffice\b", r"文档",
+         r"\bdocument\w*", r"spreadsheet", r"表格", r"markdown", r"calendar", r"日历")),
+    # 网络、桌面外观、效率小工具
     (5, (r"remote desktop", r"远程控制", r"远程", r"\bvpn\b", r"proxy", r"代理")),
-    (5, (r"password", r"密码", r"\bbackup\b", r"备份", r"\bencrypt\w*", r"加密")),
-    (5, (r"activator", r"激活", r"\bcrack\w*", r"破解", r"keygen", r"\bpatch\b", r"\bunlock\w*")),
+    (5, (r"wallpaper", r"壁纸", r"launcher", r"启动器", r"\btheme", r"主题", r"\bdock\b", r"icon pack")),
+    (5, (r"password", r"密码", r"\bbackup\b", r"备份", r"\bencrypt\w*", r"加密",
+         r"activator", r"激活", r"\bcrack\w*", r"破解", r"keygen", r"\bpatch\b", r"\bunlock\w*")),
     (4, (r"reader", r"阅读", r"\bplayer\b", r"播放器", r"music", r"音乐", r"ebook", r"电子书")),
     (4, (r"\bnotes?\b", r"笔记", r"\btodo\b", r"待办", r"timer", r"计时", r"clipboard", r"剪贴板",
          r"hotkey", r"快捷键", r"keyboard", r"键盘", r"mouse", r"鼠标", r"rename", r"重命名",
-         r"duplicate", r"重复文件", r"mount", r"挂载", r"recorder", r"录屏", r"screen record\w*")),
+         r"duplicate", r"重复文件", r"mount", r"挂载", r"recorder", r"录屏", r"screen record\w*",
+         r"input method", r"输入法", r"calculator", r"计算器", r"camera", r"摄像头")),
 )
 
 
@@ -710,11 +727,15 @@ def evaluate_repo(repo_full):
     )
     if any(w in desc_low for w in BAD_WORDS) or any(w in repo_low for w in ("chromedriver", "geckodriver")):
         return None
-    # 选品：排除 AI / 剪辑 / 开发部署等普通人用不到的高级工具
+    # 选品：排除 AI / 剪辑 / 开发部署等普通人用不到的方向
     if is_advanced_excluded(repo_low + " " + desc_low):
         log("skip advanced:", repo_full)
         return None
+    # 只上人人都用得上大众实用工具：必须命中大众实用类别，否则跳过
     score = utility_score(repo_low + " " + desc_low)
+    if score <= 0:
+        log("skip non-utility:", repo_full)
+        return None
     stars = int(info.get("stargazers_count") or 0)
     if stars < 200:
         return None
