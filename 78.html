@@ -7,12 +7,21 @@
 <title>管理后台 · zzamdh</title>
 <style>
 :root {
-  --bg: #000000;
-  --card: #16181c;
-  --soft: #1d2025;
-  --line: #2f3336;
-  --ink: #e7e9ea;
-  --muted: #8b98a5;
+  /* 与主站暗色体系保持一致：中性色 + 主色（宝石蓝）+ 辅助色（青玉绿）+ 语义色 */
+  --bg: #0b0f16;
+  --bg-elev: #0f141d;
+  --card: #131a26;
+  --card-hover: #182130;
+  --soft: #1b2433;
+  --line: #253044;
+  --line-strong: #32405a;
+  --ink: #e6ecf5;
+  --ink-2: #bfcbdd;
+  --muted: #94a1b6;
+  --accent: #7aa7ff;
+  --accent-ink: #0a1020;
+  --secondary: #5cc4b2;
+  --danger: #f0888f;
   --sans: "Segoe UI Variable Text", "Segoe UI", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
   color-scheme: dark;
 }
@@ -28,7 +37,7 @@ button { font: inherit; cursor: pointer; }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #000;
+  background: var(--bg);
   opacity: 1;
   transition: opacity .35s ease;
 }
@@ -45,11 +54,11 @@ button { font: inherit; cursor: pointer; }
   --cs-radius: 12px;
   --cs-height: calc(var(--cs-slot-size) * 1.18);
   --cs-font: calc(var(--cs-slot-size) * 0.5);
-  --cs-accent: #76dcb4;
-  --cs-ink: #f5f5f5;
-  --cs-slot: #171719;
-  --cs-digit: #fafafa;
-  --cs-danger: #ff8585;
+  --cs-accent: #5cc4b2;
+  --cs-ink: #eef3fa;
+  --cs-slot: #141b28;
+  --cs-digit: #eef3fa;
+  --cs-danger: #f0888f;
   position: relative;
   display: inline-block;
   width: calc(6 * (var(--cs-slot-size) + var(--cs-gap)) - var(--cs-gap) + 10px);
@@ -228,7 +237,7 @@ h1 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
 .btn:hover { background: var(--soft); }
 .btn:disabled { opacity: .5; cursor: default; }
 .hint { font-size: 13px; color: var(--muted); padding: 16px 0; }
-.err { color: #f0616d; font-size: 13px; margin-bottom: 16px; }
+.err { color: var(--danger); font-size: 13px; margin-bottom: 16px; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
 .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
 .stat .num { font-size: 26px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
@@ -242,7 +251,7 @@ h2 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
 .appname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .appid { color: var(--muted); font-size: 12px; margin-left: 6px; }
 .bar { width: 140px; height: 6px; border-radius: 999px; background: var(--soft); overflow: hidden; flex: none; }
-.bar i { display: block; height: 100%; background: var(--ink); border-radius: 999px; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
 .count { width: 70px; text-align: right; font-variant-numeric: tabular-nums; flex: none; }
 .fb-item { position: relative; padding: 14px 64px 14px 16px; border-bottom: 1px solid var(--line); }
 .fb-item:last-child { border-bottom: 0; }

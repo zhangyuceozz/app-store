@@ -1,8 +1,8 @@
 /* SwipeToast 组件样式（React Bits, JavaScript + CSS 变体） */
 .swipe-toast {
-  --st-bg: #1c1c1e;
-  --st-ink: #fafafa;
-  --st-fuse: #f5a524;
+  --st-bg: #151d2b;
+  --st-ink: #f1f5fb;
+  --st-fuse: #7aa7ff;
   --st-fuse-h: 2px;
   --st-w: 356px;
   --st-radius: 12px;

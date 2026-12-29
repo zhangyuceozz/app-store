@@ -15,8 +15,8 @@
   var EXIT = 0.22;
 
   var PALETTE = {
-    dark: { colors: ["#f8fafc", "#f1f5f9", "#cbd5e1"], glow: "#cbd5e1" },
-    light: { colors: ["#18181b", "#52525b", "#a1a1aa"], glow: "#71717a" }
+    dark: { colors: ["#e6ecf5", "#c3cedf", "#94a1b6"], glow: "#94a1b6" },
+    light: { colors: ["#18202e", "#3a4659", "#5a6577"], glow: "#5a6577" }
   };
 
   function clamp(v, min, max) { return Math.min(Math.max(v, min), max); }

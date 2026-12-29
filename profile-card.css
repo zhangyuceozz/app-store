@@ -44,22 +44,22 @@
 .profile-card__holo {
   --pc-spectrum: repeating-linear-gradient(
     0deg,
-    hsl(2, 100%, 73%) 5%,
-    hsl(53, 100%, 69%) 10%,
-    hsl(93, 100%, 69%) 15%,
-    hsl(176, 100%, 76%) 20%,
-    hsl(228, 100%, 74%) 25%,
-    hsl(260, 100%, 76%) 30%,
-    hsl(2, 100%, 73%) 35%
+    hsl(6, 62%, 72%) 5%,
+    hsl(42, 62%, 68%) 10%,
+    hsl(140, 42%, 64%) 15%,
+    hsl(184, 46%, 68%) 20%,
+    hsl(222, 62%, 74%) 25%,
+    hsl(262, 52%, 74%) 30%,
+    hsl(6, 62%, 72%) 35%
   );
   --pc-bars: repeating-linear-gradient(
     -45deg,
-    #0e152e 0%,
+    #101726 0%,
     hsl(180, 10%, 60%) 3.8%,
     hsl(180, 29%, 66%) 4.5%,
     hsl(180, 10%, 60%) 5.2%,
-    #0e152e 10%,
-    #0e152e 12%
+    #101726 10%,
+    #101726 12%
   );
   --pc-falloff: radial-gradient(
     farthest-corner circle at var(--pc-pointer-x) var(--pc-pointer-y),

@@ -34,9 +34,9 @@
     var title = o.title == null ? 'File archived' : o.title;
     var description = o.description == null ? '' : o.description;
     var icon = o.icon;
-    var background = o.background || '#1c1c1e';
-    var color = o.color || '#fafafa';
-    var fuseColor = o.fuseColor || '#f5a524';
+    var background = o.background || '#151d2b';
+    var color = o.color || '#f1f5fb';
+    var fuseColor = o.fuseColor || '#7aa7ff';
     var width = o.width == null ? 356 : o.width;
     var radius = o.radius == null ? 12 : o.radius;
     var slideMs = o.slideMs == null ? 400 : o.slideMs;
