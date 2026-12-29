@@ -202,6 +202,9 @@ def search_repos(days=30):
         "topic:desktop-app stars:>300 pushed:>%s" % since,
         "topic:tauri stars:>800 pushed:>%s" % since,
         "topic:macos-app stars:>300 pushed:>%s" % since,
+        # 偏向普通人日常用得上的实用工具方向
+        "topic:utilities stars:>200 pushed:>%s" % since,
+        "topic:productivity stars:>300 pushed:>%s" % since,
     ]
     out = []
     for q in queries:
@@ -635,6 +638,60 @@ def fallback_copy(meta, cats):
     return {"name": name, "category": category, "tagline": tagline, "description": desc, "install": install, "usage": usage}
 
 
+# ---------------- 选品策略：只上普通人用得上的实用工具 ----------------
+# 命中即排除：AI / 大模型 / 智能体、视频音频剪辑、开发部署运维等偏专业、普通人用不到的方向
+EXCLUDE_PATTERNS = (
+    # AI / 大模型 / 智能体
+    r"\bai\b", r"a\.i\.", r"artificial intelligence", r"\bagents?\b", r"\bllms?\b", r"\bgpt\b",
+    r"openai", r"chatbot", r"prompt", r"\brag\b", r"\bmcp\b", r"fine[- ]?tun", r"inference",
+    r"diffusion", r"machine learning", r"deep learning", r"neural", r"transformer", r"voice clon",
+    r"text-to-", r"image generat", r"copilot", r"ai[- ]?(?:studio|deploy|model|workflow|assistant|chat|writer|code|agent)",
+    # 视频 / 音频剪辑与专业创作
+    r"video edit", r"video-edit", r"剪辑", r"剪映", r"非线性编辑", r"\bnle\b", r"after effects",
+    r"premiere", r"davinci", r"motion graphic", r"\bvfx\b", r"compositing", r"audio edit",
+    r"\bdaw\b", r"live stream", r"streaming studio", r"obs studio",
+    # 开发 / 部署 / 运维
+    r"deploy", r"devops", r"kubernetes", r"\bk8s\b", r"docker", r"container", r"self-host",
+    r"homelab", r"web server", r"http server", r"server management", r"\bnas\b", r"\bapi\b",
+    r"\bsdk\b", r"\bide\b", r"code editor", r"programming", r"developer", r"\bgit\b",
+    r"compiler", r"debugger", r"terminal", r"\bcli\b", r"command line", r"database",
+    r"\bsql\b", r"redis", r"nginx", r"reverse proxy", r"observability", r"benchmark",
+    r"emulator", r"虚拟机", r"virtual machine", r"kvm\b", r"hypervisor",
+)
+# 加分项：普通人日常用得上的实用工具（分数越高越优先上架）
+UTILITY_PATTERNS = (
+    (r"download", 6), (r"下载", 6), (r"torrent", 5), (r"file transfer", 6), (r"文件传输", 6),
+    (r"uninstall", 6), (r"卸载", 6), (r"cleaner", 6), (r"清理", 6), (r"system monitor", 4),
+    (r"系统监控", 4), (r"screenshot", 6), (r"截图", 6), (r"\bocr\b", 6), (r"文字识别", 6),
+    (r"clipboard", 5), (r"剪贴板", 5), (r"\bpdf\b", 5), (r"compressor", 5), (r"压缩", 5),
+    (r"converter", 4), (r"转换", 4), (r"archive", 4), (r"解压", 5), (r"wallpaper", 5),
+    (r"壁纸", 5), (r"launcher", 5), (r"启动器", 5), (r"reader", 4), (r"阅读", 4),
+    (r"player", 4), (r"播放器", 4), (r"music", 4), (r"音乐", 4), (r"remote desktop", 5),
+    (r"远程控制", 5), (r"\bvpn\b", 6), (r"proxy", 4), (r"代理", 4), (r"password", 5),
+    (r"密码", 5), (r"driver", 6), (r"驱动", 6), (r"disk", 5), (r"磁盘", 5), (r"\bzip\b", 4),
+    (r"\bnotes?\b", 3), (r"笔记", 3), (r"todo", 4), (r"待办", 4), (r"timer", 3), (r"计时", 3),
+    (r"mouse", 4), (r"keyboard", 4), (r"键盘", 4), (r"hotkey", 4), (r"快捷键", 4),
+    (r"rename", 4), (r"重命名", 4), (r"duplicate", 4), (r"重复文件", 4),
+    (r"activator", 5), (r"激活", 5), (r"crack", 4), (r"破解", 4), (r"keygen", 4), (r"unlock", 3),
+    (r"recorder", 4), (r"录屏", 4), (r"recording", 3), (r"formatter", 3), (r"格式化", 3),
+    (r"backup", 5), (r"备份", 5), (r"mount", 3), (r"挂载", 3), (r"network", 3), (r"网络", 3),
+)
+
+
+def is_advanced_excluded(text):
+    t = (text or "").lower()
+    return any(re.search(p, t) for p in EXCLUDE_PATTERNS)
+
+
+def utility_score(text):
+    t = (text or "").lower()
+    score = 0
+    for pat, weight in UTILITY_PATTERNS:
+        if re.search(pat, t):
+            score += weight
+    return score
+
+
 # ---------------- 候选评估 ----------------
 def evaluate_repo(repo_full):
     try:
@@ -655,6 +712,11 @@ def evaluate_repo(repo_full):
     )
     if any(w in desc_low for w in BAD_WORDS) or any(w in repo_low for w in ("chromedriver", "geckodriver")):
         return None
+    # 选品：排除 AI / 剪辑 / 开发部署等普通人用不到的高级工具
+    if is_advanced_excluded(repo_low + " " + desc_low):
+        log("skip advanced:", repo_full)
+        return None
+    score = utility_score(repo_low + " " + desc_low)
     stars = int(info.get("stargazers_count") or 0)
     if stars < 200:
         return None
@@ -710,6 +772,7 @@ def evaluate_repo(repo_full):
         "chosen": dl,
         "has_win": bool(win),
         "has_mac": bool(mac),
+        "score": score,
     }
 
 
@@ -975,6 +1038,8 @@ def main():
                 log("兜底候选:", repo, m["stars"], "win" if m["has_win"] else "", "mac" if m["has_mac"] else "")
                 metas.append(m)
 
+    # 选品：实用工具优先，分数高的排前面再进入上架流程
+    metas.sort(key=lambda m: -m.get("score", 0))
     selected = []
     need_win, need_mac = True, True
     tried = set()
