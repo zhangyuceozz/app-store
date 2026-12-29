@@ -1766,5 +1766,69 @@ window.APPS = [
       "详细功能与使用说明可参考项目 README。",
       "遇到问题可到项目 GitHub Issues 反馈。"
     ]
+  },
+  {
+    "id": "jan",
+    "name": "Jan",
+    "category": "网络通信",
+    "date": "2026-12-30",
+    "tagline": "Jan：网络通信，46.9k+ Stars 的开源应用",
+    "description": "Jan 是 janhq 开源的网络通信应用，采用 NOASSERTION 协议，在 GitHub 已获得 46949 Stars。Jan is an open source alternative to ChatGPT that runs 100% offline on your computer. 最新版本为 v0.8.8，提供 Windows (x64) Jan_0.8.8_x64-setup.exe (545 MB)、Windows (ARM64) Jan_0.8.8_arm64-setup.exe (320 MB)、macOS (Universal) Jan_0.8.8_universal.dmg (111 MB) 下载。",
+    "icon": "apps/jan/icon.webp",
+    "preview": "apps/jan/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/jan/download/Jan_0.8.8_x64-setup.exe",
+        "size": "545 MB"
+      },
+      {
+        "platform": "Windows (ARM64)",
+        "file": "/dl/apps/jan/download/Jan_0.8.8_arm64-setup.exe",
+        "size": "320 MB"
+      },
+      {
+        "platform": "macOS (Universal)",
+        "file": "/dl/apps/jan/download/Jan_0.8.8_universal.dmg",
+        "size": "111 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 Jan_0.8.8_x64-setup.exe（545 MB）安装或解压运行。",
+      "Windows (ARM64)：下载 Jan_0.8.8_arm64-setup.exe（320 MB）安装或解压运行。",
+      "macOS (Universal)：下载 Jan_0.8.8_universal.dmg（111 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Jan 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
+  },
+  {
+    "id": "monitorcontrol",
+    "name": "MonitorControl",
+    "category": "实用工具",
+    "date": "2026-12-30",
+    "tagline": "MonitorControl：实用工具，35.1k+ Stars 的开源应用",
+    "description": "MonitorControl 是 MonitorControl 开源的实用工具应用，采用 MIT 协议，在 GitHub 已获得 35116 Stars。🖥 Control your display's brightness & volume on your Mac as if it was a native Apple Display. Use Apple Keyboard keys or custom shortcuts. Shows the native macOS OSDs. 最新版本为 v4.4.0，提供 macOS MonitorControl.4.4.0.dmg (19.4 MB) 下载。",
+    "icon": "apps/monitorcontrol/icon.webp",
+    "preview": "apps/monitorcontrol/preview.webp",
+    "downloads": [
+      {
+        "platform": "macOS",
+        "file": "/dl/apps/monitorcontrol/download/MonitorControl.4.4.0.dmg",
+        "size": "19.4 MB"
+      }
+    ],
+    "install": [
+      "macOS：下载 MonitorControl.4.4.0.dmg（19.4 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 MonitorControl 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
   }
 ];

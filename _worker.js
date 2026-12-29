@@ -245,6 +245,12 @@ const MAP = {
   "YesPlayMusic-3.2.0-windows-arm64-setup.exe": "/qier222/YesPlayMusic/releases/download/v3.2.0/YesPlayMusic-3.2.0-windows-arm64-setup.exe",
   "YesPlayMusic-3.2.0-macos.dmg": "/qier222/YesPlayMusic/releases/download/v3.2.0/YesPlayMusic-3.2.0-macos.dmg",
   "YesPlayMusic-3.2.0-macos-x64.dmg": "/qier222/YesPlayMusic/releases/download/v3.2.0/YesPlayMusic-3.2.0-macos-x64.dmg",
+  // Jan v0.8.8（云端自动上架 2026-12-30）
+  "Jan_0.8.8_x64-setup.exe": "/janhq/jan/releases/download/v0.8.8/Jan_0.8.8_x64-setup.exe",
+  "Jan_0.8.8_arm64-setup.exe": "/janhq/jan/releases/download/v0.8.8/Jan_0.8.8_arm64-setup.exe",
+  "Jan_0.8.8_universal.dmg": "/janhq/jan/releases/download/v0.8.8/Jan_0.8.8_universal.dmg",
+  // MonitorControl v4.4.0（云端自动上架 2026-12-30）
+  "MonitorControl.4.4.0.dmg": "/MonitorControl/MonitorControl/releases/download/v4.4.0/MonitorControl.4.4.0.dmg",
 };
 
 // 把探测阶段已读出的前缀 chunks + 剩余流拼回一个完整响应
