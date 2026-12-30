@@ -251,6 +251,11 @@ const MAP = {
   "Jan_0.8.8_universal.dmg": "/janhq/jan/releases/download/v0.8.8/Jan_0.8.8_universal.dmg",
   // MonitorControl v4.4.0（云端自动上架 2026-12-30）
   "MonitorControl.4.4.0.dmg": "/MonitorControl/MonitorControl/releases/download/v4.4.0/MonitorControl.4.4.0.dmg",
+  // Metrolist v14.2.1（云端自动上架 2026-12-31）
+  "metrolist-installer-windows-x64-14.2.1.exe": "/MetrolistGroup/Metrolist/releases/download/v14.2.1/metrolist-installer-windows-x64-14.2.1.exe",
+  "metrolist-installer-windows-arm64-14.2.1.exe": "/MetrolistGroup/Metrolist/releases/download/v14.2.1/metrolist-installer-windows-arm64-14.2.1.exe",
+  "metrolist-desktop-macos-arm64-14.2.1.dmg": "/MetrolistGroup/Metrolist/releases/download/v14.2.1/metrolist-desktop-macos-arm64-14.2.1.dmg",
+  "metrolist-desktop-macos-x64-14.2.1.dmg": "/MetrolistGroup/Metrolist/releases/download/v14.2.1/metrolist-desktop-macos-x64-14.2.1.dmg",
 };
 
 // 把探测阶段已读出的前缀 chunks + 剩余流拼回一个完整响应

@@ -1830,5 +1830,48 @@ window.APPS = [
       "详细功能与使用说明可参考项目 README。",
       "遇到问题可到项目 GitHub Issues 反馈。"
     ]
+  },
+  {
+    "id": "metrolist",
+    "name": "Metrolist",
+    "category": "开发工具",
+    "date": "2026-12-31",
+    "tagline": "Metrolist：开发工具，16.9k+ Stars 的开源应用",
+    "description": "Metrolist 是 MetrolistGroup 开源的开发工具应用，采用 GPL-3.0 协议，在 GitHub 已获得 16920 Stars。Material Design YouTube Music client for Android, iOS and desktop 最新版本为 v14.2.1，提供 Windows (x64) metrolist-installer-windows-x64-14.2.1.exe (34.7 MB)、Windows (ARM64) metrolist-installer-windows-arm64-14.2.1.exe (35.2 MB)、macOS (Apple Silicon) metrolist-desktop-macos-arm64-14.2.1.dmg (107 MB)、macOS (Intel) metrolist-desktop-macos-x64-14.2.1.dmg (110 MB) 下载。",
+    "icon": "apps/metrolist/icon.webp",
+    "preview": "apps/metrolist/preview.webp",
+    "downloads": [
+      {
+        "platform": "Windows (x64)",
+        "file": "/dl/apps/metrolist/download/metrolist-installer-windows-x64-14.2.1.exe",
+        "size": "34.7 MB"
+      },
+      {
+        "platform": "Windows (ARM64)",
+        "file": "/dl/apps/metrolist/download/metrolist-installer-windows-arm64-14.2.1.exe",
+        "size": "35.2 MB"
+      },
+      {
+        "platform": "macOS (Apple Silicon)",
+        "file": "/dl/apps/metrolist/download/metrolist-desktop-macos-arm64-14.2.1.dmg",
+        "size": "107 MB"
+      },
+      {
+        "platform": "macOS (Intel)",
+        "file": "/dl/apps/metrolist/download/metrolist-desktop-macos-x64-14.2.1.dmg",
+        "size": "110 MB"
+      }
+    ],
+    "install": [
+      "Windows (x64)：下载 metrolist-installer-windows-x64-14.2.1.exe（34.7 MB）安装或解压运行。",
+      "Windows (ARM64)：下载 metrolist-installer-windows-arm64-14.2.1.exe（35.2 MB）安装或解压运行。",
+      "macOS (Apple Silicon)：下载 metrolist-desktop-macos-arm64-14.2.1.dmg（107 MB）安装或解压运行。",
+      "首次打开如遇系统安全提示，按官方说明允许运行。"
+    ],
+    "usage": [
+      "打开 Metrolist 后按界面引导完成初始设置。",
+      "详细功能与使用说明可参考项目 README。",
+      "遇到问题可到项目 GitHub Issues 反馈。"
+    ]
   }
 ];
